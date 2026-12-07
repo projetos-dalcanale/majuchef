@@ -304,7 +304,7 @@
             margin-top: 12px; padding-top: 6px; margin-bottom: -6px; border-top: 1px solid var(--line);
         }
         .card-actions { display: flex; align-items: center; margin-right: -8px; }
-        .profile-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--accent-ink); min-height: 40px; }
+        .visit-count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
         .card .wish-visit-btn { margin-top: 12px; }
 
         .empty { text-align: center; padding: 56px 16px; color: var(--muted); }
@@ -539,7 +539,7 @@
                     <i class="fas fa-arrow-down-short-wide"></i><span id="sort-label">Mais recentes</span>
                     <select id="sort-select" aria-label="Ordenar por">
                         <option value="recentes">Mais recentes</option>
-                        <option value="antigos">Mais antigos</option>
+                        <option value="antigos">Há mais tempo sem ir</option>
                         <option value="melhor-nota">Melhor nota</option>
                         <option value="pior-nota">Pior nota</option>
                         <option value="az">Nome (A-Z)</option>
@@ -1253,6 +1253,49 @@ Obs: comentário livre"></textarea>
             az: (a, b) => (a.restaurante || '').localeCompare(b.restaurante || '', 'pt-BR')
         };
 
+        // Lista agrupada: um card por restaurante, juntando as visitas do mesmo nome
+        // (sem diferença de maiúsculas/espaços). Registro sem nome fica sozinho.
+        const groupVisits = (lista) => {
+            const porLugar = new Map();
+            lista.forEach(en => {
+                const key = normalizeName(en.restaurante) || 'id:' + en.id;
+                if (!porLugar.has(key)) porLugar.set(key, []);
+                porLugar.get(key).push(en);
+            });
+            return [...porLugar].map(([key, visits]) => {
+                visits.sort(SORTERS.recentes);
+                const latest = (campo) => (visits.find(v => v[campo]) || {})[campo] || '';
+                const notas = visits.flatMap(v => Array.isArray(v.pratos) ? v.pratos : []).map(p => parseNota(p.nota)).filter(n => !isNaN(n));
+                return {
+                    key, visits, last: visits[0],
+                    nome: visits[0].restaurante,
+                    tipo: latest('tipo'), preco: latest('preco'), endereco: latest('endereco'), obs: latest('obs'),
+                    avg: notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null,
+                    fotos: visits.flatMap(v => Array.isArray(v.fotos) ? v.fotos : []),
+                    favorito: visits.some(v => v.favorito === true)
+                };
+            });
+        };
+
+        // Pratos de todas as visitas sem repetir (vale a nota mais recente), do melhor para o pior
+        const bestDishes = (visits) => {
+            const vistos = new Map();
+            visits.forEach(v => (Array.isArray(v.pratos) ? v.pratos : []).forEach((p, i) => {
+                const k = fold(p.nome) || `${v.id}:${i}`;
+                if (!vistos.has(k)) vistos.set(k, p);
+            }));
+            const nota = (p) => { const n = parseNota(p.nota); return isNaN(n) ? -1 : n; };
+            return [...vistos.values()].sort((a, b) => nota(b) - nota(a));
+        };
+
+        const GROUP_SORTERS = {
+            recentes: (a, b) => SORTERS.recentes(a.last, b.last),
+            antigos: (a, b) => SORTERS.antigos(a.last, b.last),   // há mais tempo sem voltar primeiro
+            'melhor-nota': (a, b) => (b.avg ?? -1) - (a.avg ?? -1),
+            'pior-nota': (a, b) => (a.avg ?? 11) - (b.avg ?? 11),
+            az: (a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR')
+        };
+
         const syncSortLabel = () => { sortLabel.textContent = sortSelect.options[sortSelect.selectedIndex].text; };
         sortSelect.addEventListener('change', (e) => {
             sortBy = e.target.value;
@@ -1319,10 +1362,34 @@ Obs: comentário livre"></textarea>
             }
         };
 
+        // Coração do card do lugar: ligado se alguma visita é favorita.
+        // Desligar tira de todas; ligar marca a visita mais recente.
+        const toggleFavoritoLugar = async (key) => {
+            const g = groupVisits(entries).find(x => x.key === key);
+            if (!g) return;
+            try {
+                if (g.favorito) {
+                    await Promise.all(g.visits.filter(v => v.favorito).map(v => updateDoc(doc(db, "avaliacoes", v.id), { favorito: false })));
+                } else {
+                    justFavorited.add(key);
+                    await updateDoc(doc(db, "avaliacoes", g.last.id), { favorito: true });
+                }
+            } catch (err) {
+                console.error('Erro ao marcar favorito:', err);
+                toast('Não foi possível favoritar');
+            }
+        };
+
+        // Compartilha o lugar inteiro: pratos de todas as visitas, observação e endereço mais recentes
+        const shareLugar = (key) => {
+            const g = groupVisits(entries).find(x => x.key === key);
+            if (g) shareEntry(null, { restaurante: g.nome, tipo: g.tipo, preco: g.preco, pratos: bestDishes(g.visits), obs: g.obs, endereco: g.endereco });
+        };
+
         // Monta um texto pronto de recomendação e usa o compartilhamento
         // nativo do celular (se disponível) ou copia pra área de transferência.
-        const shareEntry = async (id) => {
-            const en = entries.find(e => e.id === id);
+        const shareEntry = async (id, dados) => {
+            const en = dados || entries.find(e => e.id === id);
             if (!en) return;
             const pratos = Array.isArray(en.pratos) ? en.pratos : [];
             const linhas = pratos.filter(p => p.nome).map(p => `- ${p.nome}${p.nota ? ' (nota ' + p.nota + ')' : ''}`);
@@ -1454,7 +1521,7 @@ Obs: comentário livre"></textarea>
 
         // Chips de filtro por faixa de nota (só mostra as faixas que existem nos registros)
         const renderNotaFilterChips = () => {
-            const presentBuckets = new Set(entries.map(en => getNotaBucket(getEntryAvgNota(en))).filter(Boolean));
+            const presentBuckets = new Set(groupVisits(entries).map(g => getNotaBucket(g.avg)).filter(Boolean));
             if (filterNota && !presentBuckets.has(filterNota)) filterNota = '';
             if (presentBuckets.size === 0) {
                 notaFilterChipsEl.innerHTML = '';
@@ -1590,18 +1657,20 @@ Obs: comentário livre"></textarea>
             renderFilterChips();
             renderNotaFilterChips();
 
-            let filtered = entries.filter(en => {
-                const has = (v) => fold(v).includes(searchTerm);
-                const matchesSearch = !searchTerm
-                    || has(en.restaurante) || has(en.tipo) || has(en.obs)
-                    || (Array.isArray(en.pratos) && en.pratos.some(p => has(p.nome)))
-                    || (Array.isArray(en.tags) && en.tags.some(t => has(t)));
-                const matchesTipo = !filterTipo || en.tipo === filterTipo;
-                const matchesNota = !filterNota || getNotaBucket(getEntryAvgNota(en)) === filterNota;
-                const matchesFavorito = !filterFavoritos || en.favorito === true;
+            const has = (v) => fold(v).includes(searchTerm);
+            const visitMatches = (en) => has(en.restaurante) || has(en.tipo) || has(en.obs)
+                || (Array.isArray(en.pratos) && en.pratos.some(p => has(p.nome)))
+                || (Array.isArray(en.tags) && en.tags.some(t => has(t)));
+            // o lugar aparece se alguma visita bate com a busca; nota e favorito valem pelo lugar
+            let filtered = groupVisits(entries).filter(g => {
+                const matchesSearch = !searchTerm || g.visits.some(visitMatches);
+                const matchesTipo = !filterTipo || g.visits.some(v => v.tipo === filterTipo);
+                const matchesNota = !filterNota || getNotaBucket(g.avg) === filterNota;
+                const matchesFavorito = !filterFavoritos || g.favorito;
                 return matchesSearch && matchesTipo && matchesNota && matchesFavorito;
             });
-            filtered.sort(SORTERS[sortBy] || SORTERS.recentes);
+            filtered.sort(GROUP_SORTERS.recentes);
+            filtered.sort(GROUP_SORTERS[sortBy] || GROUP_SORTERS.recentes);
 
             if (!entriesLoaded) {
                 cardsList.innerHTML = skeletonCards(3);
@@ -1617,66 +1686,56 @@ Obs: comentário livre"></textarea>
                 return;
             }
 
-            // Quantas vezes cada restaurante já foi registrado, pra só mostrar
-            // "Ver histórico" quando já existe mais de uma visita pra agrupar.
-            const visitCounts = {};
-            entries.forEach(en => {
-                const key = normalizeName(en.restaurante);
-                if (!key) return;
-                visitCounts[key] = (visitCounts[key] || 0) + 1;
-            });
-
-            filtered.forEach((en, index) => {
-                const pratos = Array.isArray(en.pratos) ? en.pratos : [];
+            filtered.forEach((g, index) => {
+                const pratos = bestDishes(g.visits);
                 const dishes = pratos.slice(0, 3).map(p =>
                     `<span class="dish ${notaTone(p.nota)}">${escapeHtml(p.nome) || 'Prato'}${p.nota ? ` <b>${escapeHtml(p.nota)}</b>` : ''}</span>`
                 ).join('');
                 const extra = pratos.length > 3 ? `<span class="dish-more">+${pratos.length - 3}</span>` : '';
                 const dishesHtml = (dishes || extra) ? `<div class="dishes">${dishes}${extra}</div>` : '';
 
-                const tags = Array.isArray(en.tags) ? en.tags : [];
+                const tags = [];
+                g.visits.forEach(v => (Array.isArray(v.tags) ? v.tags : []).forEach(t => { if (t && !tags.some(x => fold(x) === fold(t))) tags.push(t); }));
                 const tagsHtml = tags.length ? `<div class="tags">${tags.map(t => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : '';
 
-                const meta = [en.tipo, en.preco, en.data ? formatDateShort(en.data) : ''].filter(Boolean).map(escapeHtml).join(' · ');
-                const visitCount = visitCounts[normalizeName(en.restaurante)] || 1;
-                const avg = getEntryAvgNota(en);
+                const meta = [g.tipo, g.preco, g.last.data ? formatDateShort(g.last.data) : ''].filter(Boolean).map(escapeHtml).join(' · ');
+                const n = g.visits.length;
 
-                // Com foto: capa grande no topo do card. Sem foto: ícone do tipo de comida.
-                const temFotos = Array.isArray(en.fotos) && en.fotos.length > 0;
-                const coverHtml = temFotos
-                    ? `<div class="cover entry-thumb" data-id="${escapeHtml(en.id)}">${imgHtml(en.fotos[0], IMG_COVER)}${en.fotos.length > 1 ? `<span class="thumb-count"><i class="fas fa-images"></i>${en.fotos.length}</span>` : ''}</div>`
+                // Com foto: capa grande (a mais recente). Sem foto: ícone do tipo de comida.
+                const coverHtml = g.fotos.length
+                    ? `<div class="cover entry-thumb">${imgHtml(g.fotos[0], IMG_COVER)}${g.fotos.length > 1 ? `<span class="thumb-count"><i class="fas fa-images"></i>${g.fotos.length}</span>` : ''}</div>`
                     : '';
-                const thumbHtml = temFotos ? '' : `<div class="thumb"><i class="fas ${TIPO_ICONS[en.tipo] || 'fa-utensils'}"></i></div>`;
+                const thumbHtml = g.fotos.length ? '' : `<div class="thumb"><i class="fas ${TIPO_ICONS[g.tipo] || 'fa-utensils'}"></i></div>`;
 
                 // Só cards novos entram com animação (assim favoritar ou editar não faz a lista toda "pular")
-                const isNew = !seenCardIds.has(en.id);
-                seenCardIds.add(en.id);
-                const pop = justFavorited.delete(en.id) && en.favorito;
+                const isNew = !seenCardIds.has(g.key);
+                seenCardIds.add(g.key);
+                const pop = justFavorited.delete(g.key) && g.favorito;
+                const key = escapeHtml(g.key);
 
                 const card = document.createElement('article');
                 card.className = `card entry-card${isNew ? ' enter' : ''}`;
                 if (isNew) card.style.animationDelay = `${Math.min(index, 8) * 45}ms`;
-                card.dataset.id = en.id;
+                card.dataset.id = g.last.id;   // a visita mais recente
+                card.dataset.key = g.key;
                 card.innerHTML = `
                     ${coverHtml}
                     <div class="card-main">
                         ${thumbHtml}
                         <div class="card-info">
-                            <h3 class="card-title">${escapeHtml(en.restaurante) || 'Sem nome'}</h3>
+                            <h3 class="card-title">${escapeHtml(g.nome) || 'Sem nome'}</h3>
                             ${meta ? `<p class="card-meta">${meta}</p>` : ''}
                         </div>
-                        <div class="score ${toneOf(avg)}" title="Nota média">${avg !== null ? fmtNota(avg) : '–'}</div>
+                        <div class="score ${toneOf(g.avg)}" title="Nota média">${g.avg !== null ? fmtNota(g.avg) : '–'}</div>
                     </div>
                     ${dishesHtml}
                     ${tagsHtml}
                     <div class="card-foot">
-                        ${visitCount > 1
-                            ? `<button type="button" class="profile-btn" data-restaurante="${escapeHtml(en.restaurante)}"><i class="fas fa-clock-rotate-left"></i>${visitCount} visitas</button>`
-                            : '<span></span>'}
+                        ${n > 1 ? `<span class="visit-count"><i class="fas fa-clock-rotate-left"></i>${n} visitas</span>` : '<span></span>'}
                         <div class="card-actions">
-                            <button type="button" class="icon-btn favorito-btn ${en.favorito ? 'on' : ''}${pop ? ' pop' : ''}" data-id="${escapeHtml(en.id)}" aria-label="${en.favorito ? 'Remover dos favoritos' : 'Marcar como favorito'}"><i class="${en.favorito ? 'fas' : 'far'} fa-heart"></i></button>
-                            ${en.endereco ? `<a href="${escapeHtml(getMapsUrl(en.endereco))}" target="_blank" rel="noopener" class="icon-btn maps-link" aria-label="Ver no mapa"><i class="fas fa-location-dot"></i></a>` : ''}
-                            <button type="button" class="icon-btn share-btn" data-id="${escapeHtml(en.id)}" aria-label="Compartilhar recomendação"><i class="fas fa-share-nodes"></i></button>
+                            <button type="button" class="icon-btn favorito-btn ${g.favorito ? 'on' : ''}${pop ? ' pop' : ''}" data-key="${key}" aria-pressed="${g.favorito}" aria-label="${g.favorito ? 'Remover dos favoritos' : 'Marcar como favorito'}"><i class="${g.favorito ? 'fas' : 'far'} fa-heart"></i></button>
+                            ${g.endereco ? `<a href="${escapeHtml(getMapsUrl(g.endereco))}" target="_blank" rel="noopener" class="icon-btn maps-link" aria-label="Ver no mapa"><i class="fas fa-location-dot"></i></a>` : ''}
+                            <button type="button" class="icon-btn share-btn" data-key="${key}" aria-label="Compartilhar recomendação"><i class="fas fa-share-nodes"></i></button>
                         </div>
                     </div>
                 `;
@@ -1684,8 +1743,7 @@ Obs: comentário livre"></textarea>
             });
         };
 
-        // Um clique no card abre a visita específica; um clique nos botões
-        // dentro do card faz só a ação deles, sem também abrir a edição.
+        // Tocar no card abre a tela do restaurante; os botões do card fazem só a ação deles.
         cardsList.addEventListener('click', (e) => {
             const mapsLink = e.target.closest('.maps-link');
             if (mapsLink) {
@@ -1695,13 +1753,13 @@ Obs: comentário livre"></textarea>
             const favBtn = e.target.closest('.favorito-btn');
             if (favBtn) {
                 e.stopPropagation();
-                toggleFavorito(favBtn.dataset.id);
+                toggleFavoritoLugar(favBtn.dataset.key);
                 return;
             }
             const shareBtn = e.target.closest('.share-btn');
             if (shareBtn) {
                 e.stopPropagation();
-                shareEntry(shareBtn.dataset.id);
+                shareLugar(shareBtn.dataset.key);
                 return;
             }
             const card = e.target.closest('.entry-card');
