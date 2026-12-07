@@ -415,14 +415,25 @@
         @keyframes pop-in { from { opacity: 0; transform: scale(.85) translateY(10px); } }
         .stack { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 
-        .visit-item { display: block; width: 100%; text-align: left; background: var(--fill); border-radius: 20px; padding: 14px; }
+        .visit-item { background: var(--fill); border-radius: 20px; padding: 6px 14px 14px; }
         .visit-item + .visit-item { margin-top: 10px; }
-        .visit-date { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+        .visit-head { display: flex; align-items: center; gap: 2px; margin: 0 -8px 4px 0; }
+        .visit-date { flex: 1; font-size: 13px; font-weight: 700; color: var(--muted); }
+        .visit-item .icon-btn, .visit-item .link-btn { min-width: 44px; min-height: 44px; }
+        .visit-item .link-btn { padding: 0 8px; }
         .visit-item .dishes { margin-top: 0; }
         .visit-obs { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 10px; }
-        .visit-photos { display: flex; gap: 6px; margin-top: 10px; }
-        .visit-thumb { width: 52px; height: 52px; border-radius: 12px; overflow: hidden; display: block; }
+        .visit-photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .visit-thumb { width: 60px; height: 60px; border-radius: 12px; overflow: hidden; display: block; }
         .visit-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .detail-map { margin-bottom: 12px; text-decoration: none; }
+        .detail-hero { width: 100%; padding: 0; }
+
+        /* arrastar para baixo fecha a tela */
+        .sheet-grabber, .sheet-head, .menu-user { touch-action: none; user-select: none; -webkit-user-select: none; }
+        .sheet-grabber { position: relative; }
+        .sheet-grabber::before { content: ''; position: absolute; inset: -9px -60px -14px; }
+        #entry-modal { z-index: 52; }   /* a edição abre por cima da tela do restaurante */
 
         /* ===================== FOTO EM TELA CHEIA / TOAST ===================== */
         .viewer { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .94); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -444,7 +455,7 @@
         .lazy-img.loaded { opacity: 1; }
         .cover {
             position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden;
-            margin-bottom: 12px; background: var(--fill); cursor: zoom-in;
+            margin-bottom: 12px; background: var(--fill); cursor: pointer;
         }
         .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
         .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .28)); pointer-events: none; }
@@ -1077,12 +1088,54 @@ Obs: comentário livre"></textarea>
             const root = e.target.closest('[data-close]');
             if (root && e.target === root && typeof window[root.dataset.close] === 'function') window[root.dataset.close]();
         });
-        document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Escape') return;
-            const abertos = [...document.querySelectorAll('[data-close]:not(.hidden)')];
-            const topo = abertos[abertos.length - 1];
-            if (topo && typeof window[topo.dataset.close] === 'function') window[topo.dataset.close]();
+        // A tela aberta que está por cima de todas (ou undefined)
+        const topSheet = () => [...document.querySelectorAll('[data-close]:not(.hidden)')]
+            .sort((a, b) => getComputedStyle(a).zIndex - getComputedStyle(b).zIndex).pop();
+        const closeSheet = (root) => { if (root && typeof window[root.dataset.close] === 'function') window[root.dataset.close](); };
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(topSheet()); });
+
+        // Botão "voltar": enquanto houver tela aberta existe UMA entrada extra no histórico.
+        // Voltar fecha a tela de cima; sem nenhuma aberta, a entrada é retirada.
+        let guard = !!(history.state && history.state.mjSheet);
+        let popping = false;   // history.back() nosso ainda a caminho
+        const syncHistory = () => {
+            if (popping) return;
+            const open = !!topSheet();
+            if (open && !guard) { history.pushState({ mjSheet: true }, ''); guard = true; }
+            else if (!open && guard) { guard = false; popping = true; history.back(); }
+        };
+        window.addEventListener('popstate', () => {
+            if (popping) popping = false;
+            else { guard = false; closeSheet(topSheet()); }
+            syncHistory();
         });
+        const sheetObserver = new MutationObserver(syncHistory);
+        document.querySelectorAll('[data-close]').forEach(el => sheetObserver.observe(el, { attributes: true, attributeFilter: ['class'] }));
+        syncHistory();
+
+        // Arrastar para baixo pela barrinha ou pelo título
+        let drag = null;
+        document.addEventListener('pointerdown', (e) => {
+            const zona = e.target.closest('.sheet-grabber, .sheet-head, .menu-user');
+            if (!zona || e.target.closest('button, label, input, a') || e.button > 0) return;
+            drag = { sheet: zona.closest('.sheet'), id: e.pointerId, y: e.clientY, dy: 0 };
+        });
+        document.addEventListener('pointermove', (e) => {
+            if (!drag || e.pointerId !== drag.id) return;
+            drag.dy = Math.max(0, e.clientY - drag.y);
+            drag.sheet.style.transition = 'none';
+            drag.sheet.style.transform = `translateY(${drag.dy}px)`;
+        });
+        const endDrag = (e) => {
+            if (!drag || e.pointerId !== drag.id) return;
+            const { sheet, dy } = drag;
+            drag = null;
+            sheet.style.transition = 'transform .2s';
+            sheet.style.transform = '';
+            if (e.type === 'pointerup' && dy > 100) closeSheet(sheet.parentElement);
+        };
+        document.addEventListener('pointerup', endDrag);
+        document.addEventListener('pointercancel', endDrag);
 
         const menuModal = document.getElementById('menu-modal');
         window.openMenuModal = () => { menuModal.classList.remove('hidden'); menuModal.classList.add('flex'); };
@@ -1420,6 +1473,7 @@ Obs: comentário livre"></textarea>
                 snapshot.forEach((d) => entries.push({ id: d.id, ...d.data() }));
                 entriesLoaded = true;
                 renderCards();
+                refreshProfile();
             }, (error) => {
                 console.error("Erro ao carregar registros:", error);
                 entriesLoaded = true;
@@ -1535,13 +1589,6 @@ Obs: comentário livre"></textarea>
         // Um clique no card abre a visita específica; um clique nos botões
         // dentro do card faz só a ação deles, sem também abrir a edição.
         cardsList.addEventListener('click', (e) => {
-            const thumbEl = e.target.closest('.entry-thumb');
-            if (thumbEl) {
-                e.stopPropagation();
-                const en = entries.find(x => x.id === thumbEl.dataset.id);
-                if (en && Array.isArray(en.fotos) && en.fotos.length) window.openPhotoViewer(en.fotos, 0);
-                return;
-            }
             const mapsLink = e.target.closest('.maps-link');
             if (mapsLink) {
                 e.stopPropagation();
@@ -1559,16 +1606,13 @@ Obs: comentário livre"></textarea>
                 shareEntry(shareBtn.dataset.id);
                 return;
             }
-            const profileBtn = e.target.closest('.profile-btn');
-            if (profileBtn) {
-                e.stopPropagation();
-                openProfileModal(profileBtn.dataset.restaurante);
-                return;
-            }
             const card = e.target.closest('.entry-card');
-            if (card && card.dataset.id) {
-                openEditModal(card.dataset.id);
-            }
+            if (!card || !card.dataset.id) return;
+            const en = entries.find(x => x.id === card.dataset.id);
+            if (!en) return;
+            // sem nome não dá pra agrupar visitas: abre direto a edição
+            if (normalizeName(en.restaurante)) openProfileModal(en.restaurante);
+            else openEditModal(en.id);
         });
 
         // ===================== PERFIL DO RESTAURANTE (histórico de visitas) =====================
@@ -1584,57 +1628,71 @@ Obs: comentário livre"></textarea>
         const profileSubtitleEl = document.getElementById('profile-subtitle');
         const profileBodyEl = document.getElementById('profile-body');
 
-        window.openProfileModal = (restaurantName) => {
-            const visits = getRestaurantEntries(restaurantName)
-                .slice()
-                .sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
-            if (visits.length === 0) return;
+        const getVisits = (name) => getRestaurantEntries(name).sort(SORTERS.recentes);
+        let profilePhotos = [];   // todas as fotos do restaurante (para a foto grande)
 
-            profileRestaurantName = visits[0].restaurante || restaurantName;
-            const withTipo = visits.find(v => v.tipo);
-            profileRestaurantTipo = withTipo ? withTipo.tipo : '';
+        // Desenha a tela do restaurante. Devolve false se não sobrou nenhuma visita.
+        const renderProfile = () => {
+            const visits = getVisits(profileRestaurantName);
+            if (!visits.length) return false;
+            profileVisits = visits;
+            profileRestaurantName = visits[0].restaurante;
+            const latest = (campo) => (visits.find(v => v[campo]) || {})[campo] || '';
+            profileRestaurantTipo = latest('tipo');
+            const preco = latest('preco');
+            const endereco = latest('endereco');
 
             profileTitleEl.innerText = profileRestaurantName;
 
             // Média de todas as notas numéricas dadas aos pratos, somando todas as visitas
-            const allNotas = [];
-            visits.forEach(v => (Array.isArray(v.pratos) ? v.pratos : []).forEach(p => {
-                const num = parseNota(p.nota);
-                if (!isNaN(num)) allNotas.push(num);
-            }));
-            const avg = allNotas.length ? (allNotas.reduce((s, n) => s + n, 0) / allNotas.length) : null;
-
+            const notas = visits.flatMap(v => Array.isArray(v.pratos) ? v.pratos : []).map(p => parseNota(p.nota)).filter(n => !isNaN(n));
+            const avg = notas.length ? notas.reduce((s, n) => s + n, 0) / notas.length : null;
             profileSubtitleEl.innerHTML = `
                 ${profileRestaurantTipo ? `<span class="pill amber">${escapeHtml(profileRestaurantTipo)}</span>` : ''}
+                ${preco ? `<span>${escapeHtml(preco)}</span>` : ''}
                 <span>${visits.length} visita${visits.length > 1 ? 's' : ''}</span>
                 ${avg !== null ? `<span class="pill ${toneOf(avg)}">média ${fmtNota(avg)}</span>` : ''}
             `;
 
-            profileVisits = visits;
-            profileBodyEl.innerHTML = visits.map(v => {
-                const pratos = Array.isArray(v.pratos) ? v.pratos : [];
-                const badges = pratos.map(p =>
+            profilePhotos = visits.flatMap(v => Array.isArray(v.fotos) ? v.fotos : []);
+            const mapa = endereco ? `<a class="btn btn-soft btn-sm btn-block detail-map" href="${escapeHtml(getMapsUrl(endereco))}" target="_blank" rel="noopener"><i class="fas fa-location-dot"></i>Ver no mapa</a>` : '';
+            const hero = profilePhotos.length ? `<button type="button" class="cover detail-hero" aria-label="Ver fotos">${imgHtml(profilePhotos[0], IMG_COVER)}${profilePhotos.length > 1 ? `<span class="thumb-count"><i class="fas fa-images"></i>${profilePhotos.length}</span>` : ''}</button>` : '';
+
+            profileBodyEl.innerHTML = mapa + hero + visits.map(v => {
+                const badges = (Array.isArray(v.pratos) ? v.pratos : []).map(p =>
                     `<span class="dish ${notaTone(p.nota)}">${escapeHtml(p.nome) || 'Prato'}${p.nota ? ` <b>${escapeHtml(p.nota)}</b>` : ''}</span>`
                 ).join('');
-                const dataFmt = v.data ? formatDateShort(v.data) : 'Sem data';
+                const tags = Array.isArray(v.tags) ? v.tags : [];
                 const fotos = Array.isArray(v.fotos) ? v.fotos : [];
-                const fotosHtml = fotos.length ? `
-                    <div class="visit-photos">
-                        ${fotos.slice(0, 4).map((url, i) => `<span class="visit-thumb" data-vid="${escapeHtml(v.id)}" data-idx="${i}">${imgHtml(url, IMG_THUMB)}</span>`).join('')}
-                    </div>
-                ` : '';
                 return `
-                    <button type="button" class="visit-item" data-id="${escapeHtml(v.id)}">
-                        <div class="visit-date">${escapeHtml(dataFmt)}</div>
+                    <section class="visit-item" data-id="${escapeHtml(v.id)}">
+                        <div class="visit-head">
+                            <h3 class="visit-date">${escapeHtml(v.data ? formatDateShort(v.data) : 'Sem data')}</h3>
+                            <button type="button" class="icon-btn ${v.favorito ? 'on' : ''}" data-act="fav" aria-pressed="${!!v.favorito}" aria-label="Favorito"><i class="${v.favorito ? 'fas' : 'far'} fa-heart"></i></button>
+                            <button type="button" class="icon-btn" data-act="share" aria-label="Compartilhar"><i class="fas fa-share-nodes"></i></button>
+                            <button type="button" class="link-btn" data-act="edit">Editar</button>
+                        </div>
                         <div class="dishes">${badges || '<span class="dish-more">Sem pratos registrados</span>'}</div>
                         ${v.obs ? `<div class="visit-obs">${escapeHtml(v.obs)}</div>` : ''}
-                        ${fotosHtml}
-                    </button>
+                        ${tags.length ? `<div class="tags">${tags.map(t => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                        ${fotos.length ? `<div class="visit-photos">${fotos.map((url, i) => `<span class="visit-thumb" data-vid="${escapeHtml(v.id)}" data-idx="${i}">${imgHtml(url, IMG_THUMB)}</span>`).join('')}</div>` : ''}
+                    </section>
                 `;
             }).join('');
+            return true;
+        };
 
+        window.openProfileModal = (restaurantName) => {
+            profileRestaurantName = restaurantName;
+            if (!renderProfile()) return;
             profileModal.classList.remove('hidden');
             profileModal.classList.add('flex');
+            profileBodyEl.scrollTop = 0;
+        };
+
+        // chamado quando os dados mudam com a tela aberta
+        const refreshProfile = () => {
+            if (!profileModal.classList.contains('hidden') && !renderProfile()) window.closeProfileModal();
         };
 
         window.closeProfileModal = () => {
@@ -1642,26 +1700,26 @@ Obs: comentário livre"></textarea>
             profileModal.classList.remove('flex');
         };
 
-        // Tocar numa visita dentro do perfil abre a edição daquele registro específico
         profileBodyEl.addEventListener('click', (e) => {
+            if (e.target.closest('.detail-hero')) { window.openPhotoViewer(profilePhotos, 0); return; }
             const thumb = e.target.closest('.visit-thumb');
             if (thumb) {
-                e.stopPropagation();
                 const v = profileVisits.find(x => x.id === thumb.dataset.vid);
                 if (v && Array.isArray(v.fotos) && v.fotos.length) window.openPhotoViewer(v.fotos, parseInt(thumb.dataset.idx, 10) || 0);
                 return;
             }
-            const item = e.target.closest('.visit-item');
-            if (!item) return;
-            closeProfileModal();
-            openEditModal(item.dataset.id);
+            const btn = e.target.closest('[data-act]');
+            if (!btn) return;
+            const id = btn.closest('.visit-item').dataset.id;
+            if (btn.dataset.act === 'fav') toggleFavorito(id);
+            else if (btn.dataset.act === 'share') shareEntry(id);
+            else openEditModal(id);
         });
 
         // Registrar uma nova visita a partir do perfil já preenche restaurante e tipo
         document.getElementById('btn-profile-add-visit').addEventListener('click', () => {
             const name = profileRestaurantName;
             const tipo = profileRestaurantTipo;
-            closeProfileModal();
             window.openAddModal({ restaurante: name, tipo });
         });
 
