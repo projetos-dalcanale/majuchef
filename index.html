@@ -48,9 +48,11 @@
             --rose-soft: #ffe4ea;
             --amber: #d97706;
             --amber-soft: #fff1d1;
-            --bad: #dc2626;      --bad-soft: #fee2e2;
-            --mid: #ea580c;      --mid-soft: #ffedd5;
-            --good: #059669;     --good-soft: #d6f5e8;
+            --amber-ink: #92400e;   /* texto sobre o fundo âmbar claro */
+            /* tons das notas escurecidos o bastante para ler no sol (contraste 4,5:1) */
+            --bad: #b91c1c;      --bad-soft: #fee2e2;
+            --mid: #c2410c;      --mid-soft: #ffedd5;
+            --good: #047857;     --good-soft: #d6f5e8;
             --shadow: 0 1px 2px rgba(80, 30, 40, .05), 0 8px 24px -12px rgba(80, 30, 40, .18);
             --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
             --font-display: 'Fraunces', Georgia, serif;
@@ -69,7 +71,8 @@
             --rose-soft: rgba(251, 79, 111, .15);
             --amber: #fbbf24;
             --amber-soft: rgba(251, 191, 36, .14);
-            --bad: #f87171;      --bad-soft: rgba(248, 113, 113, .15);
+            --amber-ink: #fbbf24;
+            --bad: #fca5a5;      --bad-soft: rgba(248, 113, 113, .15);
             --mid: #fb923c;      --mid-soft: rgba(251, 146, 60, .15);
             --good: #34d399;     --good-soft: rgba(52, 211, 153, .15);
             --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -12px rgba(0, 0, 0, .5);
@@ -256,10 +259,8 @@
         .chip.fav.is-active { background: var(--accent); color: #fff; }
         .chip.tone-bad, .chip.tone-mid, .chip.tone-good { color: var(--t-fg); }
         .chip.tone-bad::before, .chip.tone-mid::before, .chip.tone-good::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--t-fg); }
-        .chip.tone-bad.is-active { background: var(--bad); color: #fff; }
-        .chip.tone-mid.is-active { background: var(--mid); color: #fff; }
-        .chip.tone-good.is-active { background: var(--good); color: #fff; }
-        .chip.tone-bad.is-active::before, .chip.tone-mid.is-active::before, .chip.tone-good.is-active::before { background: #fff; }
+        .chip.tone-bad.is-active, .chip.tone-mid.is-active, .chip.tone-good.is-active { background: var(--t-fg); color: var(--surface); }
+        .chip.tone-bad.is-active::before, .chip.tone-mid.is-active::before, .chip.tone-good.is-active::before { background: var(--surface); }
         .chip select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 
         main { padding: 8px 20px 0; }
@@ -357,7 +358,7 @@
         @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 
         .pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--t-bg, var(--fill)); color: var(--t-fg, var(--muted)); }
-        .pill.amber { background: var(--amber-soft); color: var(--amber); }
+        .pill.amber { background: var(--amber-soft); color: var(--amber-ink); }
 
         .menu-user { display: flex; align-items: center; gap: 14px; padding: 4px 0 18px; }
         .menu-user .avatar { width: 52px; height: 52px; font-size: 20px; box-shadow: none; background: var(--rose-soft); border: 0; }
@@ -422,6 +423,7 @@
         .visit-item .icon-btn, .visit-item .link-btn { min-width: 44px; min-height: 44px; }
         .visit-item .link-btn { padding: 0 8px; }
         .visit-item .dishes { margin-top: 0; }
+        .visit-pending { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
         .visit-obs { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 10px; }
         .visit-photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
         .visit-thumb { width: 60px; height: 60px; border-radius: 12px; overflow: hidden; display: block; }
@@ -803,7 +805,7 @@ Obs: comentário livre"></textarea>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         // =====================================================================
         // Config do projeto Firebase (Project settings -> General -> Your apps).
@@ -837,15 +839,42 @@ Obs: comentário livre"></textarea>
 
         const uploadPhotoToCloudinary = async (file) => {
             const formData = new FormData();
-            formData.append('file', file);
+            formData.append('file', file, file.name || 'foto.jpg');
             formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
             const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
                 method: 'POST',
-                body: formData
+                body: formData,
+                // sinal ruim: desiste depois de 1 minuto e a foto vai para a fila
+                signal: AbortSignal.timeout ? AbortSignal.timeout(60000) : undefined
             });
             if (!res.ok) throw new Error('Falha no upload da foto para o Cloudinary');
             const json = await res.json();
             return json.secure_url;
+        };
+
+        // Reduz a foto no próprio celular antes de enviar: o lado maior fica com 1600px (o mesmo
+        // tamanho da tela cheia) e o arquivo cai de vários MB para algumas centenas de KB.
+        // Se o navegador não conseguir abrir o formato, segue a original.
+        const FOTO_MAX = 1600;
+        const FOTO_QUALIDADE = 0.82;
+        const reduzirFoto = async (file) => {
+            try {
+                const bmp = await createImageBitmap(file);
+                const k = Math.min(1, FOTO_MAX / Math.max(bmp.width, bmp.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(bmp.width * k);
+                canvas.height = Math.round(bmp.height * k);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff';   // PNG transparente não fica com fundo preto
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+                if (bmp.close) bmp.close();
+                const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', FOTO_QUALIDADE));
+                return blob && blob.size < file.size ? blob : file;
+            } catch (err) {
+                console.warn('Foto enviada sem reduzir:', err);
+                return file;
+            }
         };
 
         let currentUser = null;
@@ -891,6 +920,8 @@ Obs: comentário livre"></textarea>
         // Normaliza o nome do restaurante para agrupar visitas do mesmo lugar
         // mesmo com pequenas diferenças de maiúsculas/espaços.
         const normalizeName = (s) => (s || '').trim().toLowerCase();
+        // minúsculas e sem acento, pra "taqueria" achar "Taquería"
+        const fold = (s) => normalizeName(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
         // ===================== NOTAS =====================
         const parseNota = (s) => parseFloat(String(s ?? '').trim().replace(',', '.'));
@@ -966,7 +997,8 @@ Obs: comentário livre"></textarea>
         // ===================== CONEXÃO =====================
         const offlineBar = document.getElementById('offline-bar');
         const updateOnlineUI = () => offlineBar.classList.toggle('hidden', navigator.onLine);
-        window.addEventListener('online', () => { updateOnlineUI(); toast('Conexão de volta'); });
+        window.addEventListener('online', () => { updateOnlineUI(); toast('Conexão de volta'); enviarFila(); });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') enviarFila(); });
         window.addEventListener('offline', updateOnlineUI);
         // Sem internet o Firestore guarda a escrita e envia depois; a promessa só resolve com a internet de volta.
         // Por isso, offline, não esperamos por ela (senão o botão ficaria travado em "Salvando...").
@@ -974,6 +1006,71 @@ Obs: comentário livre"></textarea>
             if (navigator.onLine) return promise;
             promise.catch((err) => console.error('Erro ao sincronizar depois:', err));
             return Promise.resolve();
+        };
+
+        // ===================== FOTOS ESPERANDO INTERNET =====================
+        // Sem internet (ou se o envio falhar), a foto já reduzida fica guardada no aparelho
+        // e sobe sozinha quando a conexão voltar; aí entra na lista de fotos do registro.
+        const FILA = 'fotos-pendentes';
+        let filaDb = null;
+        const abrirFila = () => filaDb || (filaDb = new Promise((res, rej) => {
+            const r = indexedDB.open('majuchef', 1);
+            r.onupgradeneeded = () => r.result.createObjectStore(FILA, { keyPath: 'key', autoIncrement: true });
+            r.onsuccess = () => res(r.result);
+            r.onerror = () => { filaDb = null; rej(r.error); };
+        }));
+        const naFila = async (modo, fn) => {
+            const db = await abrirFila();
+            return new Promise((res, rej) => {
+                const tx = db.transaction(FILA, modo);
+                const q = fn(tx.objectStore(FILA));
+                tx.oncomplete = () => res(q && q.result);
+                tx.onerror = () => rej(tx.error);
+                tx.onabort = () => rej(tx.error);
+            });
+        };
+        let fotosEsperando = new Map();   // id do registro -> quantas fotos esperam internet
+        const contarFila = async () => {
+            try {
+                const todas = await naFila('readonly', st => st.getAll());
+                fotosEsperando = new Map();
+                todas.forEach(f => fotosEsperando.set(f.entryId, (fotosEsperando.get(f.entryId) || 0) + 1));
+            } catch (err) { console.warn('Fila de fotos indisponível:', err); }
+        };
+        // guarda como bytes (o Safari antigo não guarda Blob direito)
+        const guardarNaFila = async (entryId, blobs) => {
+            const itens = await Promise.all(blobs.map(async b => ({ entryId, tipo: b.type || 'image/jpeg', dados: await b.arrayBuffer() })));
+            await naFila('readwrite', st => { itens.forEach(i => st.add(i)); });
+        };
+        let enviandoFila = false;
+        const enviarFila = async () => {
+            if (enviandoFila || !navigator.onLine || !currentUser) return;
+            enviandoFila = true;
+            let enviadas = 0;
+            try {
+                const todas = await naFila('readonly', st => st.getAll());
+                for (const f of todas) {
+                    if (!navigator.onLine || !currentUser) break;
+                    let url;
+                    try { url = await uploadPhotoToCloudinary(new Blob([f.dados], { type: f.tipo })); }
+                    catch (err) { console.warn('Envio da foto adiado:', err); break; }
+                    try {
+                        await updateDoc(doc(db, 'avaliacoes', f.entryId), { fotos: arrayUnion(url) });
+                        enviadas++;
+                    } catch (err) {
+                        // registro excluído nesse meio-tempo: a foto não tem mais onde ficar
+                        if (err.code !== 'not-found') { console.error('Erro ao ligar a foto ao registro:', err); break; }
+                    }
+                    await naFila('readwrite', st => st.delete(f.key));
+                }
+            } catch (err) {
+                console.error('Erro na fila de fotos:', err);
+            } finally {
+                enviandoFila = false;
+            }
+            await contarFila();
+            refreshProfile();
+            if (enviadas) toast(enviadas === 1 ? 'Foto enviada' : `${enviadas} fotos enviadas`);
         };
 
         // Monta uma URL do Google Maps a partir do que a pessoa colou: se já for
@@ -1460,6 +1557,7 @@ Obs: comentário livre"></textarea>
 
         // ===================== CARREGAR / LISTAR =====================
         const loadEntries = () => {
+            contarFila().then(enviarFila);
             permissionError.classList.add('hidden');
             entriesLoaded = false;
             renderCards(); // mostra o esqueleto até chegar a primeira resposta
@@ -1484,7 +1582,7 @@ Obs: comentário livre"></textarea>
         };
 
         searchInput.addEventListener('input', (e) => {
-            searchTerm = e.target.value.trim().toLowerCase();
+            searchTerm = fold(e.target.value);
             if (currentTab === 'visitados') renderCards(); else renderWishlist();
         });
 
@@ -1493,11 +1591,11 @@ Obs: comentário livre"></textarea>
             renderNotaFilterChips();
 
             let filtered = entries.filter(en => {
+                const has = (v) => fold(v).includes(searchTerm);
                 const matchesSearch = !searchTerm
-                    || (en.restaurante || '').toLowerCase().includes(searchTerm)
-                    || (en.obs || '').toLowerCase().includes(searchTerm)
-                    || (Array.isArray(en.pratos) && en.pratos.some(p => (p.nome || '').toLowerCase().includes(searchTerm)))
-                    || (Array.isArray(en.tags) && en.tags.some(t => (t || '').toLowerCase().includes(searchTerm)));
+                    || has(en.restaurante) || has(en.tipo) || has(en.obs)
+                    || (Array.isArray(en.pratos) && en.pratos.some(p => has(p.nome)))
+                    || (Array.isArray(en.tags) && en.tags.some(t => has(t)));
                 const matchesTipo = !filterTipo || en.tipo === filterTipo;
                 const matchesNota = !filterNota || getNotaBucket(getEntryAvgNota(en)) === filterNota;
                 const matchesFavorito = !filterFavoritos || en.favorito === true;
@@ -1674,6 +1772,7 @@ Obs: comentário livre"></textarea>
                         </div>
                         <div class="dishes">${badges || '<span class="dish-more">Sem pratos registrados</span>'}</div>
                         ${v.obs ? `<div class="visit-obs">${escapeHtml(v.obs)}</div>` : ''}
+                        ${fotosEsperando.get(v.id) ? `<div class="visit-pending"><i class="fas fa-cloud-arrow-up"></i>${fotosEsperando.get(v.id)} foto${fotosEsperando.get(v.id) > 1 ? 's' : ''} esperando internet</div>` : ''}
                         ${tags.length ? `<div class="tags">${tags.map(t => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         ${fotos.length ? `<div class="visit-photos">${fotos.map((url, i) => `<span class="visit-thumb" data-vid="${escapeHtml(v.id)}" data-idx="${i}">${imgHtml(url, IMG_THUMB)}</span>`).join('')}</div>` : ''}
                     </section>
@@ -1757,7 +1856,7 @@ Obs: comentário livre"></textarea>
             wishlistPermissionError.classList.add('hidden');
             const filtered = wishlist.filter(w => {
                 if (!searchTerm) return true;
-                return (w.nome || '').toLowerCase().includes(searchTerm) || (w.motivo || '').toLowerCase().includes(searchTerm);
+                return fold(w.nome).includes(searchTerm) || fold(w.motivo).includes(searchTerm);
             }).slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
             if (!wishlistLoaded) {
@@ -2296,7 +2395,7 @@ Obs: comentário livre"></textarea>
 
         fotosInputEl.addEventListener('change', (e) => {
             Array.from(e.target.files || []).forEach(file => {
-                modalFotos.push({ file, previewUrl: URL.createObjectURL(file) });
+                modalFotos.push({ file, previewUrl: URL.createObjectURL(file), reduzida: reduzirFoto(file) });
             });
             e.target.value = ''; // permite escolher o mesmo arquivo de novo depois
             renderFotosPreview();
@@ -2377,9 +2476,6 @@ Obs: comentário livre"></textarea>
         const btnHere = $f('btn-here');
         const draftBanner = $f('draft-banner');
         const nameError = $f('name-error');
-
-        // minúsculas e sem acento, pra "taqueria" achar "Taquería"
-        const fold = (s) => normalizeName(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
         // ----- sugestões de lugar, tipo e pratos -----
         const knownPlaces = () => {
@@ -2641,6 +2737,7 @@ Obs: comentário livre"></textarea>
             resetModalFields();
             fillForm({ ...en, tags: Array.isArray(en.tags) ? en.tags.join(', ') : '' });
             modalFotos = (Array.isArray(en.fotos) ? en.fotos : []).map(url => ({ url }));
+            fotosAoAbrir = modalFotos.map(f => f.url);
             renderFotosPreview();
             moreDetails.open = true;
             $f('modal-title').innerText = 'Editar registro';
@@ -2649,6 +2746,8 @@ Obs: comentário livre"></textarea>
             onPlaceChange();
             editSnapshot = snapshotForm();
         };
+
+        let fotosAoAbrir = [];   // fotos do registro quando a edição abriu
 
         // fecha sem perguntar (depois de salvar ou excluir)
         const hideModal = () => {
@@ -2698,16 +2797,26 @@ Obs: comentário livre"></textarea>
             const wishId = isEditing ? null : (desejo ? desejo.id : pendingWishId);
 
             try {
-                // Fotos que já tinham URL (Cloudinary) não sobem de novo; só as novas.
-                const temFotosNovas = modalFotos.some(f => f.file);
-                if (temFotosNovas && !navigator.onLine) {
-                    alert('Sem internet: fotos novas só podem ser enviadas quando a conexão voltar. Tire as fotos do registro ou tente de novo depois.');
-                    return;
-                }
-                if (temFotosNovas) btnSaveEntry.innerText = 'Enviando fotos...';
+                // Fotos que já tinham URL (Cloudinary) não sobem de novo; só as novas, já reduzidas.
+                // Sem internet, ou se o envio falhar, elas esperam no aparelho (fila abaixo).
                 const fotos = [];
+                const esperar = [];
+                let semRede = !navigator.onLine;
                 for (const f of modalFotos) {
-                    fotos.push(f.url ? f.url : await uploadPhotoToCloudinary(f.file));
+                    if (f.url) { fotos.push(f.url); continue; }
+                    btnSaveEntry.innerText = 'Preparando fotos...';
+                    const blob = await (f.reduzida || (f.reduzida = reduzirFoto(f.file)));
+                    if (!semRede) {
+                        btnSaveEntry.innerText = 'Enviando fotos...';
+                        try { fotos.push(await uploadPhotoToCloudinary(blob)); continue; }
+                        catch (err) { console.warn('Foto vai esperar a internet:', err); semRede = true; }
+                    }
+                    esperar.push(blob);
+                }
+                // foto que chegou da fila enquanto a edição estava aberta não pode sumir
+                if (isEditing) {
+                    const atual = (entries.find(x => x.id === draftId) || {}).fotos || [];
+                    atual.forEach(u => { if (!fotosAoAbrir.includes(u) && !fotos.includes(u)) fotos.push(u); });
                 }
                 btnSaveEntry.innerText = 'Salvando...';
 
@@ -2731,6 +2840,13 @@ Obs: comentário livre"></textarea>
                     await commitWrite(setDoc(doc(db, "avaliacoes", draftId), { ...data, criadoPorEmail: currentUser.email, createdAt: new Date().toISOString() }));
                 }
 
+                const savedId = draftId;
+                let fotosGuardadas = true;
+                if (esperar.length) {
+                    try { await guardarNaFila(savedId, esperar); await contarFila(); }
+                    catch (err) { console.error('Não deu para guardar as fotos:', err); fotosGuardadas = false; }
+                }
+
                 // Visita salva: agora sim o desejo de origem (se houver) sai da lista.
                 if (!isEditing) clearDraft();
                 hideModal();
@@ -2738,7 +2854,10 @@ Obs: comentário livre"></textarea>
                     try { await commitWrite(deleteDoc(doc(db, "desejos", wishId))); }
                     catch (err) { console.error('Erro ao remover da lista de desejos:', err); }
                 }
-                toast(navigator.onLine ? 'Registro salvo' : 'Salvo no aparelho · envia quando voltar a internet');
+                if (!fotosGuardadas) alert('O registro foi salvo, mas as fotos não puderam ser guardadas no aparelho. Adicione de novo quando tiver internet.');
+                else if (esperar.length) toast(`Salvo · ${esperar.length > 1 ? 'as fotos sobem' : 'a foto sobe'} quando a internet voltar`);
+                else toast(navigator.onLine ? 'Registro salvo' : 'Salvo no aparelho · envia quando voltar a internet');
+                if (esperar.length) setTimeout(enviarFila, 30000);   // sinal oscilando: tenta de novo daqui a pouco
             } catch (err) {
                 console.error('Erro ao salvar:', err);
                 alert('Não foi possível salvar. Verifique sua conexão, as regras do Firestore e se o envio das fotos funcionou.');
