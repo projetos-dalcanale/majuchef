@@ -27,7 +27,7 @@
             } catch (e) {}
         })();
     </script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -146,22 +146,6 @@
         .section-head .label { margin: 0; }
         .link-btn { color: var(--accent-ink); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
 
-        .switch-row {
-            display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
-            margin-top: 22px; padding: 12px 14px; border-radius: 14px; background: var(--fill); font-weight: 600;
-        }
-        .switch-row i { color: var(--accent); margin-right: 8px; }
-        .switch {
-            appearance: none; -webkit-appearance: none; flex: none; position: relative; cursor: pointer;
-            width: 50px; height: 30px; border-radius: 15px; background: var(--fill-2); transition: background .2s;
-        }
-        .switch::after {
-            content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
-            background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s;
-        }
-        .switch:checked { background: var(--accent); }
-        .switch:checked::after { transform: translateX(20px); }
-
         details.paste { background: var(--fill); border-radius: 14px; padding: 0 14px; }
         details.paste summary { list-style: none; cursor: pointer; min-height: 46px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; color: var(--accent-ink); }
         details.paste summary::-webkit-details-marker { display: none; }
@@ -170,11 +154,35 @@
         details.paste .paste-inner { padding: 0 0 14px; }
         details.paste textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; background: var(--surface); }
 
-        .prato-row { display: flex; gap: 8px; align-items: center; }
+        .prato-row { background: var(--fill); border-radius: 18px; padding: 10px; }
         .prato-row + .prato-row { margin-top: 8px; }
-        .prato-row .prato-nome { flex: 1; min-width: 0; }
-        .prato-row .prato-nota { width: 76px; flex: none; font-weight: 700; text-align: center; padding-left: 10px; }
-        .prato-nota.tone-bad, .prato-nota.tone-mid, .prato-nota.tone-good { background-color: var(--t-bg); color: var(--t-fg); }
+        .prato-head { display: flex; gap: 4px; align-items: center; }
+        .prato-head .prato-nome { flex: 1; min-width: 0; background: var(--surface); }
+        .nota-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+        .nota-grid button { min-height: 44px; border-radius: 12px; background: var(--surface); font-weight: 700; color: var(--muted); }
+        .nota-grid button.on { background: var(--t-fg); color: var(--bg); }
+        #btn-add-prato { min-height: 44px; margin-top: 4px; }
+
+        .fav-toggle { position: relative; }
+        .fav-toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        .fav-toggle input:checked + i { font-weight: 900; color: var(--accent); }
+        .fav-toggle:focus-within { outline: 2px solid var(--accent); }
+        .head-actions { display: flex; flex: none; }
+        .draft-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding: 6px 14px; border-radius: 14px; background: var(--amber-soft); color: var(--amber); font-size: 13px; font-weight: 600; }
+        .field-error { margin: 6px 2px 0; font-size: 13px; font-weight: 600; color: var(--bad); }
+        .suggest { margin-top: 6px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+        .suggest button { display: flex; width: 100%; min-height: 48px; padding: 8px 14px; align-items: center; justify-content: space-between; gap: 10px; text-align: left; font-weight: 600; }
+        .suggest button + button { border-top: 1px solid var(--line); }
+        .suggest small { color: var(--muted); font-weight: 500; white-space: nowrap; }
+        .quick-chips { display: flex; gap: 8px; overflow-x: auto; margin: 10px -22px 0; padding: 2px 22px; scrollbar-width: none; }
+        .quick-chips::-webkit-scrollbar { display: none; }
+        #dish-suggestions { margin-bottom: 4px; }
+        #btn-here { margin-top: 12px; }
+        details.more { margin-top: 18px; border-top: 1px solid var(--line); }
+        details.more > summary { list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+        details.more > summary::-webkit-details-marker { display: none; }
+        details.more[open] > summary .chev { transform: rotate(180deg); }
+        details.more .paste { margin-top: 16px; }
 
         .photo-row { display: flex; flex-wrap: wrap; gap: 10px; }
         #fotos-preview { display: contents; }
@@ -585,59 +593,35 @@
             <div class="sheet-grabber"></div>
             <div class="sheet-head">
                 <h2 id="modal-title" class="sheet-title">Novo registro</h2>
-                <button type="button" class="icon-btn" onclick="closeModal()" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+                <div class="head-actions">
+                    <label class="icon-btn fav-toggle" title="Favorito">
+                        <input type="checkbox" id="f-favorito" aria-label="Favorito"><i class="far fa-heart"></i>
+                    </label>
+                    <button type="button" class="icon-btn" onclick="closeModal()" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+                </div>
             </div>
 
             <div class="sheet-body">
-                <details id="paste-details" class="paste">
-                    <summary><i class="fas fa-wand-magic-sparkles"></i>Preencher a partir de um texto<i class="fas fa-chevron-down chev"></i></summary>
-                    <div class="paste-inner">
-                        <textarea id="paste-text" rows="6" class="input" placeholder="Restaurante: Nome do restaurante
-Tipo: Japonesa
-Data: 20/09/2026
-Prato: Nome do prato - 9
-Prato: Outro prato - 7
-Tags: romântico, leva pet
-Obs: comentário livre"></textarea>
-                        <p class="hint">Uma linha por campo. Cada prato termina com "- nota" (1 a 10). Notas fora dessa faixa ficam em branco para você escolher.</p>
-                        <button type="button" id="btn-parse" class="btn btn-soft btn-sm btn-block" style="margin-top:10px">Preencher campos</button>
-                    </div>
-                </details>
+                <div id="draft-banner" class="draft-banner hidden">
+                    <span id="draft-text"></span>
+                    <button type="button" id="btn-discard-draft" class="link-btn">Descartar</button>
+                </div>
 
-                <div class="field" style="margin-top:20px">
-                    <label class="label" for="f-restaurante">Restaurante</label>
-                    <input type="text" id="f-restaurante" class="input" maxlength="150" required autocomplete="off">
-                </div>
                 <div class="field">
-                    <label class="label" for="f-tipo">Tipo de comida</label>
-                    <select id="f-tipo" class="input"><option value="">Selecione...</option></select>
+                    <label class="label" for="f-restaurante">Onde?</label>
+                    <input type="text" id="f-restaurante" class="input" maxlength="150" required autocomplete="off" enterkeyhint="next" placeholder="Nome do restaurante">
+                    <p id="name-error" class="field-error hidden" role="alert">Preencha o nome do restaurante.</p>
+                    <div id="place-suggestions" class="suggest hidden"></div>
+                    <p id="place-info" class="hint hidden"></p>
                 </div>
-                <div class="field-row">
-                    <div class="field">
-                        <label class="label" for="f-data">Data</label>
-                        <input type="date" id="f-data" class="input">
-                    </div>
-                    <div class="field">
-                        <label class="label" for="f-preco">Preço</label>
-                        <select id="f-preco" class="input">
-                            <option value="">—</option>
-                            <option value="$">$ · Econômico</option>
-                            <option value="$$">$$ · Médio</option>
-                            <option value="$$$">$$$ · Caro</option>
-                            <option value="$$$$">$$$$ · Muito caro</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="field">
-                    <label class="label" for="f-endereco">Endereço ou link do Maps</label>
-                    <input type="text" id="f-endereco" class="input" placeholder="Cole o link ou digite o endereço" autocomplete="off">
-                </div>
+                <div id="tipo-quick" class="quick-chips hidden" role="group" aria-label="Tipo de comida"></div>
 
                 <div class="section-head">
-                    <span class="label">Pratos e notas</span>
-                    <button type="button" id="btn-add-prato" class="link-btn"><i class="fas fa-plus"></i>Prato</button>
+                    <span class="label">O que comeram?</span>
                 </div>
                 <div id="pratos-list"></div>
+                <div id="dish-suggestions" class="quick-chips hidden" role="group" aria-label="Pratos que vocês já pediram aqui"></div>
+                <button type="button" id="btn-add-prato" class="link-btn"><i class="fas fa-plus"></i>Prato</button>
 
                 <div class="section-head">
                     <span class="label">Fotos</span>
@@ -647,21 +631,58 @@ Obs: comentário livre"></textarea>
                     <button type="button" id="btn-add-foto" class="photo-add" aria-label="Adicionar foto"><i class="fas fa-camera"></i></button>
                     <div id="fotos-preview"></div>
                 </div>
+                <button type="button" id="btn-here" class="btn btn-ghost btn-sm btn-block"><i class="fas fa-location-crosshairs"></i><span id="here-label">Estou aqui</span></button>
 
-                <div class="field" style="margin-top:22px">
-                    <label class="label" for="f-tags">Tags</label>
-                    <input type="text" id="f-tags" class="input" placeholder="romântico, leva pet, grupo grande" autocomplete="off">
-                    <p class="hint">Separe por vírgula.</p>
-                </div>
-                <div class="field">
-                    <label class="label" for="f-obs">Observações</label>
-                    <textarea id="f-obs" rows="3" class="input"></textarea>
-                </div>
-
-                <label class="switch-row">
-                    <span><i class="fas fa-heart"></i>Favorito</span>
-                    <input type="checkbox" id="f-favorito" class="switch">
-                </label>
+                <details id="more-details" class="more">
+                    <summary>Mais detalhes<i class="fas fa-chevron-down chev"></i></summary>
+                    <div class="field-row" style="margin-top:4px">
+                        <div class="field">
+                            <label class="label" for="f-data">Data</label>
+                            <input type="date" id="f-data" class="input">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="f-preco">Preço</label>
+                            <select id="f-preco" class="input">
+                                <option value="">—</option>
+                                <option value="$">$ · Econômico</option>
+                                <option value="$$">$$ · Médio</option>
+                                <option value="$$$">$$$ · Caro</option>
+                                <option value="$$$$">$$$$ · Muito caro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="f-tipo">Tipo de comida</label>
+                        <select id="f-tipo" class="input"><option value="">Selecione...</option></select>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="f-endereco">Endereço ou link do Maps</label>
+                        <input type="text" id="f-endereco" class="input" placeholder="Cole o link ou digite o endereço" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="f-tags">Tags</label>
+                        <input type="text" id="f-tags" class="input" placeholder="romântico, leva pet, grupo grande" autocomplete="off">
+                        <p class="hint">Separe por vírgula.</p>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="f-obs">Observações</label>
+                        <textarea id="f-obs" rows="3" class="input"></textarea>
+                    </div>
+                    <details id="paste-details" class="paste">
+                        <summary><i class="fas fa-wand-magic-sparkles"></i>Preencher a partir de um texto<i class="fas fa-chevron-down chev"></i></summary>
+                        <div class="paste-inner">
+                            <textarea id="paste-text" rows="6" class="input" placeholder="Restaurante: Nome do restaurante
+Tipo: Japonesa
+Data: 20/09/2026
+Prato: Nome do prato - 9
+Prato: Outro prato - 7
+Tags: romântico, leva pet
+Obs: comentário livre"></textarea>
+                            <p class="hint">Uma linha por campo. Cada prato termina com "- nota" (1 a 10). Notas fora dessa faixa ficam em branco para você escolher.</p>
+                            <button type="button" id="btn-parse" class="btn btn-soft btn-sm btn-block" style="margin-top:10px">Preencher campos</button>
+                        </div>
+                    </details>
+                </details>
 
                 <button id="btn-delete-entry" type="button" class="btn btn-danger btn-block hidden" style="margin-top:22px"><i class="fas fa-trash"></i>Excluir registro</button>
             </div>
@@ -1382,7 +1403,7 @@ Obs: comentário livre"></textarea>
             }
         });
 
-        document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
+        document.getElementById('btn-logout').addEventListener('click', () => { clearDraft(); signOut(auth); });
 
         // ===================== CARREGAR / LISTAR =====================
         const loadEntries = () => {
@@ -1641,9 +1662,7 @@ Obs: comentário livre"></textarea>
             const name = profileRestaurantName;
             const tipo = profileRestaurantTipo;
             closeProfileModal();
-            window.openAddModal();
-            document.getElementById('f-restaurante').value = name;
-            document.getElementById('f-tipo').value = tipo;
+            window.openAddModal({ restaurante: name, tipo });
         });
 
         // ===================== LISTA DE DESEJOS (restaurantes que queremos visitar) =====================
@@ -1734,9 +1753,7 @@ Obs: comentário livre"></textarea>
         const goVisitWishlistItem = (id) => {
             const w = wishlist.find(x => x.id === id);
             if (!w) return;
-            window.openAddModal();
-            document.getElementById('f-restaurante').value = w.nome || '';
-            pendingWishId = id;
+            window.openAddModal({ restaurante: w.nome || '', wishId: id });
         };
 
         const resetWishlistFields = () => {
@@ -2134,68 +2151,66 @@ Obs: comentário livre"></textarea>
             document.getElementById('f-obs').value = parsed.obs;
             renderPratosRows(parsed.pratos.length ? parsed.pratos : [{ nome: '', nota: '' }]);
             pasteDetails.open = false;
+            onPlaceChange();
             toast('Campos preenchidos');
         });
 
         // ===================== LINHAS DE PRATOS (dinâmicas) =====================
         const pratosList = document.getElementById('pratos-list');
 
-        // Feedback visual no campo de nota, seguindo as mesmas faixas das cores dos cards
-        const applyNotaInputColor = (selectEl) => {
-            selectEl.classList.remove('tone-bad', 'tone-mid', 'tone-good', 'tone-none');
-            selectEl.classList.add(notaTone(selectEl.value));
-        };
+        const notaValida = (v) => /^([1-9]|10)$/.test(v);
 
-        const addPratoRow = (nome = '', nota = '') => {
+        // keep = true preserva notas antigas fora de 1-10 (edição e rascunho), pra não apagar nada ao salvar
+        const addPratoRow = (nome = '', nota = '', keep = false) => {
+            let value = String(nota ?? '').trim();
+            if (!keep && !notaValida(value)) value = '';
+
             const row = document.createElement('div');
             row.className = 'prato-row';
+            row.innerHTML = `
+                <div class="prato-head">
+                    <input type="text" class="input prato-nome" placeholder="Nome do prato" maxlength="150" autocomplete="off" enterkeyhint="next" aria-label="Nome do prato">
+                    <button type="button" class="icon-btn prato-remove" aria-label="Remover prato"><i class="fas fa-trash"></i></button>
+                </div>
+                <div class="nota-grid" role="group" aria-label="Nota do prato">
+                    ${Array.from({ length: 10 }, (_, i) => `<button type="button" data-nota="${i + 1}">${i + 1}</button>`).join('')}
+                </div>
+                <input type="hidden" class="prato-nota">
+                ${value && !notaValida(value) ? `<p class="hint">Nota salva: ${escapeHtml(value)}. Toque num número para trocar.</p>` : ''}`;
+            row.querySelector('.prato-nome').value = nome;
+            const hidden = row.querySelector('.prato-nota');
 
-            const inputNome = document.createElement('input');
-            inputNome.type = 'text';
-            inputNome.placeholder = 'Nome do prato';
-            inputNome.maxLength = 150;
-            inputNome.value = nome;
-            inputNome.autocomplete = 'off';
-            inputNome.className = 'input prato-nome';
+            const paint = () => row.querySelectorAll('[data-nota]').forEach(b => {
+                const on = b.dataset.nota === hidden.value;
+                b.className = on ? `on ${notaTone(hidden.value)}` : '';
+                b.setAttribute('aria-pressed', String(on));
+            });
+            hidden.value = value;
+            paint();
 
-            const inputNota = document.createElement('select');
-            inputNota.className = 'input prato-nota';
-            inputNota.setAttribute('aria-label', 'Nota do prato');
-            const optSemNota = document.createElement('option');
-            optSemNota.value = '';
-            optSemNota.textContent = '—';
-            inputNota.appendChild(optSemNota);
-            for (let n = 1; n <= 10; n++) {
-                const opt = document.createElement('option');
-                opt.value = String(n);
-                opt.textContent = String(n);
-                inputNota.appendChild(opt);
-            }
-            // Notas antigas fora de 1-10 (texto livre, decimais etc.) ficam em branco
-            // pra você escolher uma nota nova dentro da escala.
-            inputNota.value = /^([1-9]|10)$/.test(String(nota).trim()) ? String(nota).trim() : '';
-            inputNota.addEventListener('change', () => applyNotaInputColor(inputNota));
-            applyNotaInputColor(inputNota);
-
-            const btnRemove = document.createElement('button');
-            btnRemove.type = 'button';
-            btnRemove.innerHTML = '<i class="fas fa-trash"></i>';
-            btnRemove.setAttribute('aria-label', 'Remover prato');
-            btnRemove.className = 'icon-btn';
-            btnRemove.onclick = () => row.remove();
-
-            row.appendChild(inputNome);
-            row.appendChild(inputNota);
-            row.appendChild(btnRemove);
+            row.querySelector('.nota-grid').addEventListener('click', (e) => {
+                const b = e.target.closest('[data-nota]');
+                if (!b) return;
+                hidden.value = hidden.value === b.dataset.nota ? '' : b.dataset.nota;
+                paint();
+            });
+            row.querySelector('.prato-remove').addEventListener('click', () => { row.remove(); renderDishSuggestions(); });
+            // Enter no nome do prato pula para o próximo
+            row.querySelector('.prato-nome').addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                (row.nextElementSibling || addPratoRow()).querySelector('.prato-nome').focus();
+            });
             pratosList.appendChild(row);
+            return row;
         };
 
-        const renderPratosRows = (pratos) => {
+        const renderPratosRows = (pratos, keep = false) => {
             pratosList.innerHTML = '';
-            (pratos.length ? pratos : [{ nome: '', nota: '' }]).forEach(p => addPratoRow(p.nome, p.nota));
+            (pratos.length ? pratos : [{ nome: '', nota: '' }]).forEach(p => addPratoRow(p.nome, p.nota, keep));
         };
 
-        document.getElementById('btn-add-prato').addEventListener('click', () => addPratoRow());
+        document.getElementById('btn-add-prato').addEventListener('click', () => addPratoRow().querySelector('.prato-nome').focus());
 
         // ===================== FOTOS DO REGISTRO =====================
         const fotosPreviewEl = document.getElementById('fotos-preview');
@@ -2288,32 +2303,272 @@ Obs: comentário livre"></textarea>
         const modal = document.getElementById('entry-modal');
         const btnDelete = document.getElementById('btn-delete-entry');
 
+        const DRAFT_KEY = 'majuchef-draft';   // rascunho de visita nova, guardado no aparelho
+        let draftFotos = [];                  // fotos do rascunho (só ficam enquanto o app está aberto)
+        let saving = false;
+        let editSnapshot = '';                // como o registro estava ao abrir a edição
+        let autofill = {};                    // campos preenchidos sozinhos: { id: valor }
+
+        const $f = (id) => document.getElementById(id);
+        const restauranteInput = $f('f-restaurante');
+        const placeSuggestionsEl = $f('place-suggestions');
+        const placeInfoEl = $f('place-info');
+        const tipoQuickEl = $f('tipo-quick');
+        const dishSuggestionsEl = $f('dish-suggestions');
+        const moreDetails = $f('more-details');
+        const btnHere = $f('btn-here');
+        const draftBanner = $f('draft-banner');
+        const nameError = $f('name-error');
+
+        // minúsculas e sem acento, pra "taqueria" achar "Taquería"
+        const fold = (s) => normalizeName(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+        // ----- sugestões de lugar, tipo e pratos -----
+        const knownPlaces = () => {
+            const places = new Map();
+            entries.slice().sort(SORTERS.recentes).forEach(en => {
+                const key = fold(en.restaurante);
+                if (!key) return;
+                if (!places.has(key)) places.set(key, { nome: en.restaurante.trim(), visitas: 0 });
+                places.get(key).visitas++;
+            });
+            wishlist.forEach(w => {
+                const key = fold(w.nome);
+                if (key && !places.has(key)) places.set(key, { nome: w.nome.trim(), visitas: 0 });
+            });
+            return places;
+        };
+
+        const renderDishSuggestions = () => {
+            const used = new Set([...pratosList.querySelectorAll('.prato-nome')].map(i => fold(i.value)));
+            const names = new Map();
+            if (!isEditing) {
+                getRestaurantEntries(restauranteInput.value).forEach(v => (v.pratos || []).forEach(p => {
+                    const key = fold(p.nome);
+                    if (key && !used.has(key)) names.set(key, p.nome);
+                }));
+            }
+            dishSuggestionsEl.innerHTML = [...names.values()].slice(0, 6)
+                .map(n => `<button type="button" class="chip" data-prato="${escapeHtml(n)}"><i class="fas fa-plus"></i>${escapeHtml(n)}</button>`).join('');
+            dishSuggestionsEl.classList.toggle('hidden', !names.size);
+        };
+
+        const updateHereLabel = () => {
+            $f('here-label').textContent = $f('f-endereco').value.trim() ? 'Endereço salvo ✓' : 'Estou aqui';
+        };
+
+        const renderTipoQuick = (show) => {
+            tipoQuickEl.classList.toggle('hidden', !show);
+            tipoQuickEl.innerHTML = show ? TIPOS_COMIDA.map(t =>
+                `<button type="button" class="chip ${$f('f-tipo').value === t ? 'is-active' : ''}" data-tipo="${escapeHtml(t)}" aria-pressed="${$f('f-tipo').value === t}">${escapeHtml(t)}</button>`).join('') : '';
+        };
+
+        const onPlaceChange = () => {
+            const key = fold(restauranteInput.value);
+            const visits = key ? getRestaurantEntries(restauranteInput.value).sort(SORTERS.recentes) : [];
+
+            if (!isEditing) {
+                // desfaz o preenchimento do lugar anterior (só o que a pessoa não mexeu)
+                Object.entries(autofill).forEach(([id, v]) => { if ($f(id).value === v) $f(id).value = ''; });
+                autofill = {};
+                [['f-tipo', 'tipo'], ['f-preco', 'preco'], ['f-endereco', 'endereco']].forEach(([id, campo]) => {
+                    const v = (visits.find(x => x[campo]) || {})[campo];
+                    if (v && !$f(id).value) { $f(id).value = v; autofill[id] = $f(id).value; }
+                });
+            }
+
+            const places = knownPlaces();
+            const found = places.get(key);
+            // mesmo lugar escrito sem acento não conta como igual: sugerimos o nome salvo
+            const exact = found && normalizeName(found.nome) === normalizeName(restauranteInput.value) ? found : null;
+            const matches = (!isEditing && key && !exact) ? [...places.entries()].filter(([k]) => k.includes(key)).slice(0, 5) : [];
+            placeSuggestionsEl.innerHTML = matches.map(([, p]) =>
+                `<button type="button" data-nome="${escapeHtml(p.nome)}"><span>${escapeHtml(p.nome)}</span><small>${p.visitas ? `${p.visitas} visita${p.visitas > 1 ? 's' : ''}` : 'Quero visitar'}</small></button>`).join('');
+            placeSuggestionsEl.classList.toggle('hidden', !matches.length);
+
+            let info = '';
+            if (!isEditing && visits.length) info = ['Já fomos ' + (visits.length > 1 ? visits.length + ' vezes' : '1 vez'), $f('f-tipo').value, $f('f-preco').value].filter(Boolean).join(' · ');
+            else if (!isEditing && exact && !exact.visitas) info = 'Está na lista Quero visitar';
+            placeInfoEl.textContent = info;
+            placeInfoEl.classList.toggle('hidden', !info);
+
+            renderTipoQuick(!isEditing && !!key && !visits.length);
+            renderDishSuggestions();
+            updateHereLabel();
+        };
+
+        restauranteInput.addEventListener('input', () => { nameError.classList.add('hidden'); onPlaceChange(); });
+        restauranteInput.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            const first = pratosList.querySelector('.prato-nome');
+            if (first) first.focus();
+        });
+        placeSuggestionsEl.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-nome]');
+            if (!b) return;
+            restauranteInput.value = b.dataset.nome;
+            nameError.classList.add('hidden');
+            onPlaceChange();
+        });
+        tipoQuickEl.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-tipo]');
+            if (!b) return;
+            const select = $f('f-tipo');
+            select.value = select.value === b.dataset.tipo ? '' : b.dataset.tipo;
+            const scroll = tipoQuickEl.scrollLeft;
+            renderTipoQuick(true);
+            tipoQuickEl.scrollLeft = scroll;
+        });
+        dishSuggestionsEl.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-prato]');
+            if (!b) return;
+            const vazio = [...pratosList.querySelectorAll('.prato-row')]
+                .find(r => !r.querySelector('.prato-nome').value.trim() && !r.querySelector('.prato-nota').value);
+            const row = vazio || addPratoRow();
+            row.querySelector('.prato-nome').value = b.dataset.prato;
+            renderDishSuggestions();
+        });
+        $f('f-endereco').addEventListener('input', updateHereLabel);
+
+        // ----- "Estou aqui" -----
+        btnHere.addEventListener('click', () => {
+            if (!navigator.geolocation) { toast('Este aparelho não informa a localização'); return; }
+            if ($f('f-endereco').value.trim() && !confirm('Trocar o endereço salvo pela localização atual?')) return;
+            const id = draftId;   // se a tela mudar até a resposta chegar, ela é ignorada
+            btnHere.disabled = true;
+            $f('here-label').textContent = 'Localizando…';
+            navigator.geolocation.getCurrentPosition((pos) => {
+                if (id !== draftId) return;
+                const { latitude, longitude } = pos.coords;
+                $f('f-endereco').value = `https://www.google.com/maps?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+                delete autofill['f-endereco'];
+                btnHere.disabled = false;
+                updateHereLabel();
+                saveDraft();
+            }, () => {
+                if (id !== draftId) return;
+                btnHere.disabled = false;
+                updateHereLabel();
+                toast('Não consegui pegar a localização');
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        });
+
+        // ----- formulário e rascunho -----
+        const readForm = () => ({
+            restaurante: restauranteInput.value,
+            tipo: $f('f-tipo').value,
+            data: $f('f-data').value,
+            preco: $f('f-preco').value,
+            endereco: $f('f-endereco').value,
+            tags: $f('f-tags').value,
+            obs: $f('f-obs').value,
+            favorito: $f('f-favorito').checked,
+            pratos: [...pratosList.querySelectorAll('.prato-row')].map(row => ({
+                nome: row.querySelector('.prato-nome').value,
+                nota: row.querySelector('.prato-nota').value
+            })).filter(p => p.nome.trim() || p.nota)
+        });
+
+        const fillForm = (f) => {
+            restauranteInput.value = f.restaurante || '';
+            $f('f-tipo').value = f.tipo || '';
+            $f('f-data').value = f.data || '';
+            $f('f-preco').value = f.preco || '';
+            $f('f-endereco').value = f.endereco || '';
+            $f('f-tags').value = f.tags || '';
+            $f('f-obs').value = f.obs || '';
+            $f('f-favorito').checked = !!f.favorito;
+            renderPratosRows(Array.isArray(f.pratos) ? f.pratos : [], true);
+        };
+
+        const snapshotForm = () => JSON.stringify([readForm(), modalFotos.map(f => f.url || f.previewUrl)]);
+
+        const loadDraft = () => {
+            try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { return null; }
+        };
+        const clearDraft = () => {
+            try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+            draftFotos.forEach(f => { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); });
+            draftFotos = [];
+        };
+        const saveDraft = () => {
+            if (isEditing || saving || modal.classList.contains('hidden')) return;
+            const f = readForm();
+            const vazio = !modalFotos.length && !f.pratos.length && !f.favorito
+                && ![f.restaurante, f.tipo, f.preco, f.endereco, f.tags, f.obs].some(v => v.trim());
+            try {
+                if (vazio) localStorage.removeItem(DRAFT_KEY);
+                else localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...f, autofill, wishId: pendingWishId, nFotos: modalFotos.length }));
+            } catch (e) {}
+        };
+        modal.addEventListener('input', saveDraft);
+        modal.addEventListener('change', saveDraft);
+        modal.addEventListener('click', () => setTimeout(saveDraft));
+
         const resetModalFields = () => {
-            document.getElementById('paste-text').value = '';
+            $f('paste-text').value = '';
             pasteDetails.open = false;
-            document.getElementById('f-restaurante').value = '';
-            document.getElementById('f-tipo').value = '';
-            document.getElementById('f-data').value = todayLocal();
-            document.getElementById('f-preco').value = '';
-            document.getElementById('f-endereco').value = '';
-            document.getElementById('f-tags').value = '';
-            document.getElementById('f-obs').value = '';
-            document.getElementById('f-favorito').checked = false;
-            renderPratosRows([{ nome: '', nota: '' }]);
+            moreDetails.open = false;
+            autofill = {};
+            draftBanner.classList.add('hidden');
+            nameError.classList.add('hidden');
+            btnHere.disabled = false;
+            fillForm({ data: todayLocal() });
             clearModalFotos();
             renderFotosPreview();
         };
 
-        window.openAddModal = () => {
+        const showModal = () => {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.querySelector('.sheet-body').scrollTop = 0;
+        };
+
+        // preset (opcional): { restaurante, tipo, wishId } vindo do "Já fomos!", da roleta ou do histórico
+        window.openAddModal = (preset) => {
+            let draft = loadDraft();
+            if (draft && preset && fold(draft.restaurante) !== fold(preset.restaurante)) {
+                if (confirm(`Você tem um rascunho de ${draft.restaurante || 'uma visita'}. Descartar e começar outro?`)) draft = null;
+                else preset = null;
+            }
             isEditing = false;
             pendingWishId = null;
             draftId = doc(collection(db, "avaliacoes")).id;
             resetModalFields();
-            document.getElementById('modal-title').innerText = 'Novo registro';
+
+            if (draft) {
+                fillForm(draft);
+                autofill = draft.autofill || {};
+                pendingWishId = (preset && preset.wishId) || draft.wishId || null;
+                modalFotos = draftFotos;
+                draftFotos = [];
+                renderFotosPreview();
+                const perdeuFotos = draft.nFotos > modalFotos.length;
+                $f('draft-text').textContent = perdeuFotos ? 'Rascunho recuperado · escolha as fotos de novo' : 'Rascunho recuperado';
+                draftBanner.classList.remove('hidden');
+            } else {
+                clearDraft();
+                if (preset) {
+                    restauranteInput.value = preset.restaurante || '';
+                    $f('f-tipo').value = preset.tipo || '';
+                    pendingWishId = preset.wishId || null;
+                }
+            }
+
+            $f('modal-title').innerText = 'Novo registro';
             btnDelete.classList.add('hidden');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            showModal();
+            onPlaceChange();
         };
+
+        $f('btn-discard-draft').addEventListener('click', () => {
+            clearDraft();
+            pendingWishId = null;
+            resetModalFields();
+            onPlaceChange();
+        });
+
         btnOpenAdd.addEventListener('click', () => {
             if (currentTab === 'desejos') window.openWishlistAddModal();
             else window.openAddModal();
@@ -2325,33 +2580,36 @@ Obs: comentário livre"></textarea>
             isEditing = true;
             pendingWishId = null;
             draftId = id;
-            document.getElementById('paste-text').value = '';
-            pasteDetails.open = false;
-            document.getElementById('f-restaurante').value = en.restaurante || '';
-            document.getElementById('f-tipo').value = en.tipo || '';
-            document.getElementById('f-data').value = en.data || '';
-            document.getElementById('f-preco').value = en.preco || '';
-            document.getElementById('f-endereco').value = en.endereco || '';
-            document.getElementById('f-tags').value = Array.isArray(en.tags) ? en.tags.join(', ') : '';
-            document.getElementById('f-obs').value = en.obs || '';
-            document.getElementById('f-favorito').checked = !!en.favorito;
-            renderPratosRows(Array.isArray(en.pratos) && en.pratos.length ? en.pratos : [{ nome: '', nota: '' }]);
-            clearModalFotos();
+            resetModalFields();
+            fillForm({ ...en, tags: Array.isArray(en.tags) ? en.tags.join(', ') : '' });
             modalFotos = (Array.isArray(en.fotos) ? en.fotos : []).map(url => ({ url }));
             renderFotosPreview();
-            document.getElementById('modal-title').innerText = 'Editar registro';
+            moreDetails.open = true;
+            $f('modal-title').innerText = 'Editar registro';
             btnDelete.classList.remove('hidden');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            showModal();
+            onPlaceChange();
+            editSnapshot = snapshotForm();
         };
 
-        window.closeModal = () => {
+        // fecha sem perguntar (depois de salvar ou excluir)
+        const hideModal = () => {
+            const guardar = !isEditing && !!loadDraft();
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             draftId = null;
             pendingWishId = null;
-            clearModalFotos();
+            if (guardar) { draftFotos = modalFotos; modalFotos = []; }
+            else clearModalFotos();
             renderFotosPreview();
+        };
+
+        // fechar pela pessoa: visita nova vira rascunho; edição com mudanças pede confirmação
+        window.closeModal = () => {
+            if (saving || modal.classList.contains('hidden')) return;
+            if (isEditing) { if (snapshotForm() !== editSnapshot && !confirm('Descartar as alterações?')) return; }
+            else saveDraft();
+            hideModal();
         };
 
         // ===================== SALVAR / EXCLUIR =====================
@@ -2359,7 +2617,12 @@ Obs: comentário livre"></textarea>
 
         btnSaveEntry.addEventListener('click', async () => {
             const restaurante = document.getElementById('f-restaurante').value.trim();
-            if (!restaurante) { alert('Preencha o nome do restaurante.'); return; }
+            if (!restaurante) {
+                nameError.classList.remove('hidden');
+                restauranteInput.focus();
+                restauranteInput.scrollIntoView({ block: 'center' });
+                return;
+            }
 
             const pratos = Array.from(document.querySelectorAll('#pratos-list .prato-row')).map(row => ({
                 nome: row.querySelector('.prato-nome').value.trim(),
@@ -2370,6 +2633,11 @@ Obs: comentário livre"></textarea>
 
             const originalBtnText = btnSaveEntry.innerText;
             btnSaveEntry.disabled = true;
+            saveDraft();
+            saving = true;   // enquanto salva, a tela não fecha
+            // visita nova num lugar da lista "Quero visitar" tira o item de lá
+            const desejo = wishlist.find(w => fold(w.nome) === fold(restaurante));
+            const wishId = isEditing ? null : (desejo ? desejo.id : pendingWishId);
 
             try {
                 // Fotos que já tinham URL (Cloudinary) não sobem de novo; só as novas.
@@ -2406,8 +2674,8 @@ Obs: comentário livre"></textarea>
                 }
 
                 // Visita salva: agora sim o desejo de origem (se houver) sai da lista.
-                const wishId = isEditing ? null : pendingWishId;
-                closeModal();
+                if (!isEditing) clearDraft();
+                hideModal();
                 if (wishId) {
                     try { await commitWrite(deleteDoc(doc(db, "desejos", wishId))); }
                     catch (err) { console.error('Erro ao remover da lista de desejos:', err); }
@@ -2417,6 +2685,7 @@ Obs: comentário livre"></textarea>
                 console.error('Erro ao salvar:', err);
                 alert('Não foi possível salvar. Verifique sua conexão, as regras do Firestore e se o envio das fotos funcionou.');
             } finally {
+                saving = false;
                 btnSaveEntry.disabled = false;
                 btnSaveEntry.innerText = originalBtnText;
             }
@@ -2433,7 +2702,7 @@ Obs: comentário livre"></textarea>
             if (!draftId || !confirm('Excluir este registro?')) return;
             try {
                 await commitWrite(deleteDoc(doc(db, "avaliacoes", draftId)));
-                closeModal();
+                hideModal();
             } catch (err) {
                 console.error('Erro ao excluir:', err);
                 alert('Não foi possível excluir.');
