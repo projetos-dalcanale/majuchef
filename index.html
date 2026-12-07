@@ -311,6 +311,10 @@
         .card-actions { display: flex; align-items: center; margin-right: -8px; }
         .visit-count { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
         .card .wish-visit-btn { margin-top: 12px; }
+        .wishlist-card .card-main { align-items: flex-start; }
+        .wish-link { color: var(--accent-ink); text-decoration: none; margin: -4px -6px 0 0; }
+        .wish-tipo { font-size: 12.5px; font-weight: 600; color: var(--amber-ink); margin-top: 2px; }
+        #surprise-tipos { margin: 0 -22px 14px; padding-left: 22px; padding-right: 22px; }
 
         .empty { text-align: center; padding: 56px 16px; color: var(--muted); }
         .empty-icon { width: 76px; height: 76px; border-radius: 26px; background: var(--rose-soft); color: var(--accent); display: grid; place-items: center; font-size: 30px; margin: 0 auto 18px; }
@@ -758,6 +762,14 @@ Obs: comentário livre"></textarea>
                     <input type="text" id="w-nome" class="input" maxlength="150" required autocomplete="off">
                 </div>
                 <div class="field">
+                    <label class="label" for="w-tipo">Tipo de comida</label>
+                    <select id="w-tipo" class="input"><option value="">Não sei ainda</option></select>
+                </div>
+                <div class="field">
+                    <label class="label" for="w-link">Link</label>
+                    <input type="text" id="w-link" class="input" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Instagram, Google Maps ou site">
+                </div>
+                <div class="field">
                     <label class="label" for="w-motivo">Por que quer ir?</label>
                     <textarea id="w-motivo" rows="3" class="input" placeholder="Viram no Instagram, alguém recomendou..."></textarea>
                 </div>
@@ -790,6 +802,7 @@ Obs: comentário livre"></textarea>
                 <button type="button" class="icon-btn" onclick="closeSurpriseModal()" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="sheet-body">
+                <div id="surprise-tipos" class="chips-row hidden" role="group" aria-label="Sortear só um tipo"></div>
                 <div class="wheel-stage">
                     <div class="wheel-pointer"></div>
                     <div class="wheel-wrap"><canvas id="wheel-canvas" width="300" height="300" aria-hidden="true"></canvas></div>
@@ -1103,6 +1116,23 @@ Obs: comentário livre"></textarea>
             refreshProfile();
             if (enviadas) toast(enviadas === 1 ? 'Foto enviada' : `${enviadas} fotos enviadas`);
         };
+
+        // Link do "Quero visitar": aceita @perfil (Instagram), um texto colado com o link
+        // dentro, ou um endereço sem https. Devolve '' se vazio e null se não parecer link.
+        const normalizarLink = (txt) => {
+            const t = (txt || '').trim();
+            if (!t) return '';
+            const url = t.match(/https?:\/\/[^\s<>"']+/i);
+            if (url) return url[0].replace(/[).,!?]+$/, '');
+            const perfil = t.match(/^@([\w.]{1,30})$/);
+            if (perfil) return `https://www.instagram.com/${perfil[1]}`;
+            if (/^(www\.)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(t)) return 'https://' + t;
+            return null;
+        };
+        const isMapsLink = (url) => /(google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(url || '');
+        const linkInfo = (url) => /instagram\.com/i.test(url) ? { icon: 'fa-brands fa-instagram', label: 'Abrir no Instagram' }
+            : isMapsLink(url) ? { icon: 'fas fa-location-dot', label: 'Ver no mapa' }
+            : { icon: 'fas fa-globe', label: 'Abrir o site' };
 
         // Monta uma URL do Google Maps a partir do que a pessoa colou: se já for
         // um link, usa direto; se for um endereço em texto, monta uma busca.
@@ -1562,6 +1592,7 @@ Obs: comentário livre"></textarea>
             opt.value = t;
             opt.textContent = t;
             tipoSelect.appendChild(opt);
+            document.getElementById('w-tipo').appendChild(opt.cloneNode(true));
         });
 
         // Chips de filtro por tipo de comida (só mostra os tipos que existem nos registros).
@@ -1984,7 +2015,7 @@ Obs: comentário livre"></textarea>
             wishlistPermissionError.classList.add('hidden');
             const filtered = wishlist.filter(w => {
                 if (!searchTerm) return true;
-                return fold(w.nome).includes(searchTerm) || fold(w.motivo).includes(searchTerm);
+                return fold(w.nome).includes(searchTerm) || fold(w.motivo).includes(searchTerm) || fold(w.tipo).includes(searchTerm);
             }).slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
             if (!wishlistLoaded) {
@@ -2005,14 +2036,18 @@ Obs: comentário livre"></textarea>
                 const card = document.createElement('article');
                 card.className = 'card wishlist-card';
                 card.dataset.id = w.id;
+                const link = w.link ? linkInfo(w.link) : null;
                 card.innerHTML = `
                     <div class="card-main">
-                        <div class="thumb amber"><i class="fas fa-bookmark"></i></div>
+                        <div class="thumb amber"><i class="fas ${w.tipo ? (TIPO_ICONS[w.tipo] || 'fa-utensils') : 'fa-bookmark'}"></i></div>
                         <div class="card-info">
                             <h3 class="card-title">${escapeHtml(w.nome) || 'Sem nome'}</h3>
+                            ${w.tipo ? `<p class="wish-tipo">${escapeHtml(w.tipo)}</p>` : ''}
                             ${w.motivo ? `<p class="card-meta wrap">${escapeHtml(w.motivo)}</p>` : ''}
                         </div>
-                    </div>
+                        ${link ? `<a class="icon-btn wish-link" href="${escapeHtml(w.link)}" target="_blank" rel="noopener noreferrer" aria-label="${link.label}"><i class="${link.icon}"></i></a>` : ''}
+                    </div>`;
+                card.innerHTML += `
                     <button type="button" class="btn btn-soft btn-sm btn-block wish-visit-btn" data-id="${escapeHtml(w.id)}"><i class="fas fa-utensils"></i>Já fomos!</button>
                 `;
                 wishlistListEl.appendChild(card);
@@ -2020,6 +2055,7 @@ Obs: comentário livre"></textarea>
         };
 
         wishlistListEl.addEventListener('click', (e) => {
+            if (e.target.closest('.wish-link')) return;   // o link abre sozinho, sem abrir a edição
             const visitBtn = e.target.closest('.wish-visit-btn');
             if (visitBtn) {
                 e.stopPropagation();
@@ -2044,6 +2080,8 @@ Obs: comentário livre"></textarea>
         const resetWishlistFields = () => {
             document.getElementById('w-nome').value = '';
             document.getElementById('w-motivo').value = '';
+            document.getElementById('w-tipo').value = '';
+            document.getElementById('w-link').value = '';
         };
 
         window.openWishlistAddModal = () => {
@@ -2063,6 +2101,8 @@ Obs: comentário livre"></textarea>
             draftWishId = id;
             document.getElementById('w-nome').value = w.nome || '';
             document.getElementById('w-motivo').value = w.motivo || '';
+            document.getElementById('w-tipo').value = w.tipo || '';
+            document.getElementById('w-link').value = w.link || '';
             document.getElementById('wishlist-modal-title').innerText = 'Editar item';
             btnDeleteWish.classList.remove('hidden');
             wishlistModal.classList.remove('hidden');
@@ -2078,9 +2118,14 @@ Obs: comentário livre"></textarea>
         document.getElementById('btn-save-wish').addEventListener('click', async () => {
             const nome = document.getElementById('w-nome').value.trim();
             if (!nome) { tell('Falta o nome', 'Escrevam o nome do lugar que querem conhecer.'); return; }
+            const link = normalizarLink(document.getElementById('w-link').value);
+            if (link === null) { tell('Link não reconhecido', 'Colem o link do Instagram, do Google Maps ou do site (ou o @ do perfil).'); return; }
+            document.getElementById('w-link').value = link;
             const data = {
                 nome,
-                motivo: document.getElementById('w-motivo').value.trim()
+                motivo: document.getElementById('w-motivo').value.trim(),
+                tipo: document.getElementById('w-tipo').value || '',
+                link
             };
             try {
                 if (isEditingWish) {
@@ -2128,12 +2173,15 @@ Obs: comentário livre"></textarea>
         let wheelRotation = 0;       // rotação acumulada da roda, em graus
         let wheelSpinning = false;
         let wheelToken = 0;          // invalida giros antigos (ex.: fechou o modal no meio do giro)
+        let surpriseTipo = '';       // '' = todos os tipos
+        const surpriseTiposEl = document.getElementById('surprise-tipos');
+        const wheelPool = () => wishlist.filter(w => !surpriseTipo || w.tipo === surpriseTipo);
 
         const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         // Escolhe os lugares que entram na roda (todos, ou uma amostra aleatória se forem muitos)
         const pickWheelItems = () => {
-            const pool = wishlist.slice();
+            const pool = wheelPool();
             for (let i = pool.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -2238,7 +2286,7 @@ Obs: comentário livre"></textarea>
             if (!wishlist.length) { avisarListaVazia(); return; }
 
             // com muitos lugares, cada giro sorteia uma nova amostra de fatias
-            if (!wheelItems.length || wishlist.length > WHEEL_MAX) {
+            if (!wheelItems.length || wheelPool().length > WHEEL_MAX) {
                 wheelItems = pickWheelItems();
                 resetWheelRotation();
                 drawWheel();
@@ -2276,8 +2324,21 @@ Obs: comentário livre"></textarea>
                 avisarListaVazia();
                 return;
             }
+            surpriseTipo = '';
+            prepararRoleta();
+            surpriseModal.classList.remove('hidden');
+            surpriseModal.classList.add('flex');
+        });
+
+        // Monta a roda com os lugares do tipo escolhido (ou todos)
+        const prepararRoleta = () => {
             wheelToken++;
             setSpinning(false);
+            const tipos = TIPOS_COMIDA.filter(t => wishlist.some(w => w.tipo === t));
+            if (surpriseTipo && !tipos.includes(surpriseTipo)) surpriseTipo = '';
+            surpriseTiposEl.innerHTML = tipos.length ? ['', ...tipos].map(t =>
+                `<button type="button" class="chip ${surpriseTipo === t ? 'is-active' : ''}" data-tipo="${escapeHtml(t)}" aria-pressed="${surpriseTipo === t}">${t ? escapeHtml(t) : 'Todos'}</button>`).join('') : '';
+            surpriseTiposEl.classList.toggle('hidden', !tipos.length);
             wheelItems = pickWheelItems();
             resetWheelRotation();
             drawWheel();
@@ -2286,11 +2347,18 @@ Obs: comentário livre"></textarea>
             surpriseVisitBtn.classList.add('hidden');
             surpriseAgainBtn.innerHTML = '<i class="fas fa-rotate"></i>Girar a roleta';
             confettiEl.innerHTML = '';
-            wheelHint.textContent = wishlist.length > WHEEL_MAX
-                ? `Toque em girar · sorteando entre ${WHEEL_MAX} de ${wishlist.length} lugares da lista`
-                : 'Toque em girar e deixe a sorte decidir';
-            surpriseModal.classList.remove('hidden');
-            surpriseModal.classList.add('flex');
+            const n = wheelPool().length;
+            const quais = surpriseTipo ? `${n} ${n === 1 ? 'lugar' : 'lugares'} de ${surpriseTipo.toLowerCase()}` : `${n} lugares da lista`;
+            wheelHint.textContent = n > WHEEL_MAX
+                ? `Toque em girar · sorteando entre ${WHEEL_MAX} de ${quais}`
+                : surpriseTipo ? `Toque em girar · ${quais}` : 'Toque em girar e deixe a sorte decidir';
+        };
+
+        surpriseTiposEl.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-tipo]');
+            if (!b || wheelSpinning) return;
+            surpriseTipo = b.dataset.tipo;
+            prepararRoleta();
         });
 
         wheelSpinBtn.addEventListener('click', spinWheel);
@@ -2658,8 +2726,10 @@ Obs: comentário livre"></textarea>
                 // desfaz o preenchimento do lugar anterior (só o que a pessoa não mexeu)
                 Object.entries(autofill).forEach(([id, v]) => { if ($f(id).value === v) $f(id).value = ''; });
                 autofill = {};
+                const desejo = !visits.length && key ? wishlist.find(w => fold(w.nome) === key) : null;
+                const fonte = visits.length ? visits : desejo ? [{ tipo: desejo.tipo, endereco: isMapsLink(desejo.link) ? desejo.link : '' }] : [];
                 [['f-tipo', 'tipo'], ['f-preco', 'preco'], ['f-endereco', 'endereco']].forEach(([id, campo]) => {
-                    const v = (visits.find(x => x[campo]) || {})[campo];
+                    const v = (fonte.find(x => x[campo]) || {})[campo];
                     if (v && !$f(id).value) { $f(id).value = v; autofill[id] = $f(id).value; }
                 });
             }
