@@ -165,6 +165,31 @@
         .nota-grid button { min-height: 44px; border-radius: 12px; background: var(--surface); font-weight: 700; color: var(--muted); }
         .nota-grid button.on { background: var(--t-fg); color: var(--bg); }
         #btn-add-prato { min-height: 44px; margin-top: 4px; }
+        /* nota de cada um */
+        .nota-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 4px 0; }
+        .nota-label + .nota-grid { margin-top: 6px; }
+        .prato-outro-btn { padding: 0 4px; margin-top: 2px; }
+        .nota-trancada { display: flex; align-items: center; gap: 6px; margin: 10px 4px 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+        .card-falta {
+            display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 2px 9px; border-radius: 999px;
+            background: var(--amber-soft); color: var(--amber-ink); font-size: 11.5px; font-weight: 700;
+        }
+        .card-falta i, .nota-pendente i, .nota-trancada i, .dish .fa-lock { font-size: .85em; }
+        .nota-pendente {
+            display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-bottom: 12px; padding: 10px 16px;
+            border-radius: 16px; background: var(--amber-soft); color: var(--amber-ink); font-size: 14px; font-weight: 700; text-align: left;
+        }
+        .nota-pendente-txt { flex: 1; }
+        .nota-pendente-seta { opacity: .7; }
+        .notas-casal { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+        .nota-casal { font-size: 13px; color: var(--muted); }
+        .nota-casal b { color: var(--text); font-weight: 700; }
+        .nota-casal span { color: var(--accent-ink); font-weight: 600; }
+        .nota-dar { margin-top: 10px; }
+        #nota-modal { z-index: 53; }   /* abre por cima da tela do restaurante */
+        .nota-item { background: var(--fill); border-radius: 18px; padding: 12px; }
+        .nota-item + .nota-item { margin-top: 10px; }
+        .nota-item-nome { font-weight: 700; font-size: 15px; margin: 0 4px; }
 
         .fav-toggle { position: relative; }
         .fav-toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -605,6 +630,9 @@
             <div id="permission-error" class="notice hidden">
                 Este e-mail não tem permissão para ver esses registros. Confira se ele está na lista de e-mails autorizados nas regras do Firestore.
             </div>
+            <button type="button" id="nota-pendente" class="nota-pendente hidden">
+                <i class="fas fa-lock"></i><span class="nota-pendente-txt"></span><i class="fas fa-chevron-right nota-pendente-seta"></i>
+            </button>
             <div id="cards-list"></div>
 
             <div id="wishlist-empty-state" class="empty hidden">
@@ -815,6 +843,24 @@ Obs: comentário livre"></textarea>
         </div>
     </div>
 
+    <!-- DAR MINHA NOTA (pratos em que o outro já votou) -->
+    <div id="nota-modal" class="sheet-root hidden" data-close="closeNotaModal">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="nota-title">
+            <div class="sheet-grabber"></div>
+            <div class="sheet-head">
+                <div style="min-width:0">
+                    <h2 id="nota-title" class="sheet-title">Sua nota</h2>
+                    <p id="nota-sub" class="card-meta wrap"></p>
+                </div>
+                <button type="button" class="icon-btn" onclick="closeNotaModal()" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div id="nota-body" class="sheet-body"></div>
+            <div class="sheet-foot">
+                <button type="button" id="btn-save-nota" class="btn btn-primary">Salvar minha nota</button>
+            </div>
+        </div>
+    </div>
+
     <!-- "NÃO SEI ONDE COMER" (roleta) -->
     <div id="surprise-modal" class="sheet-root hidden" data-close="closeSurpriseModal">
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="surprise-title">
@@ -1001,10 +1047,34 @@ Obs: comentário livre"></textarea>
         const notaTone = (notaStr) => toneOf(parseNota(notaStr));
         const fmtNota = (n) => Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
 
+        // ----- nota de cada um -----
+        // Cada prato pode ter notaMatheus e notaNaju; "nota" continua sendo a do casal (média das dadas).
+        // Prato antigo (só "nota") é "nota dos dois" e nunca fica pendente.
+        const NOTA_CAMPO = { Matheus: 'notaMatheus', Naju: 'notaNaju' };
+        const euNome = () => getFirstName(currentUser?.email);
+        const outroNome = () => euNome() === 'Matheus' ? 'Naju' : 'Matheus';
+        const campoEu = () => NOTA_CAMPO[euNome()];
+        const campoOutro = () => NOTA_CAMPO[outroNome()];
+        const daNaju = (nome) => nome === 'Naju' ? 'da Naju' : 'do Matheus';
+        const temNotaSeparada = (p) => !!(p && (p.notaMatheus || p.notaNaju));
+        // o outro já deu a nota e eu ainda não: a nota dele fica escondida (o segredo)
+        const faltaMinhaNota = (p) => !!(p && p[campoOutro()] && !p[campoEu()]);
+        const notaVista = (p) => faltaMinhaNota(p) ? '' : String(p?.nota ?? '');
+        const notaDoCasal = (m, n) => {
+            const ns = [m, n].map(parseNota).filter(x => !isNaN(x));
+            return ns.length ? fmtNota(ns.reduce((a, b) => a + b, 0) / ns.length) : '';
+        };
+        const pratosDe = (en) => Array.isArray(en?.pratos) ? en.pratos : [];
+        const pendentesDe = (en) => pratosDe(en).filter(faltaMinhaNota);
+        // chip de prato (card e tela do restaurante): nota escondida vira cadeado
+        const dishChip = (p) => faltaMinhaNota(p)
+            ? `<span class="dish tone-none">${escapeHtml(p.nome) || 'Prato'} <i class="fas fa-lock" aria-label="nota escondida até você dar a sua"></i></span>`
+            : `<span class="dish ${notaTone(p.nota)}">${escapeHtml(p.nome) || 'Prato'}${p.nota ? ` <b>${escapeHtml(p.nota)}</b>` : ''}</span>`;
+
         // Nota média de um registro (visita), a partir das notas numéricas dos pratos dela
         const getEntryAvgNota = (en) => {
             const pratos = Array.isArray(en.pratos) ? en.pratos : [];
-            const nums = pratos.map(p => parseNota(p.nota)).filter(n => !isNaN(n));
+            const nums = pratos.map(p => parseNota(notaVista(p))).filter(n => !isNaN(n));
             return nums.length ? nums.reduce((s, n) => s + n, 0) / nums.length : null;
         };
 
@@ -1387,7 +1457,7 @@ Obs: comentário livre"></textarea>
             return [...porLugar].map(([key, visits]) => {
                 visits.sort(SORTERS.recentes);
                 const latest = (campo) => (visits.find(v => v[campo]) || {})[campo] || '';
-                const notas = visits.flatMap(v => Array.isArray(v.pratos) ? v.pratos : []).map(p => parseNota(p.nota)).filter(n => !isNaN(n));
+                const notas = visits.flatMap(v => Array.isArray(v.pratos) ? v.pratos : []).map(p => parseNota(notaVista(p))).filter(n => !isNaN(n));
                 return {
                     key, visits, last: visits[0],
                     nome: visits[0].restaurante,
@@ -1406,7 +1476,7 @@ Obs: comentário livre"></textarea>
                 const k = fold(p.nome) || `${v.id}:${i}`;
                 if (!vistos.has(k)) vistos.set(k, p);
             }));
-            const nota = (p) => { const n = parseNota(p.nota); return isNaN(n) ? -1 : n; };
+            const nota = (p) => { const n = parseNota(notaVista(p)); return isNaN(n) ? -1 : n; };
             return [...vistos.values()].sort((a, b) => nota(b) - nota(a));
         };
 
@@ -1450,6 +1520,7 @@ Obs: comentário livre"></textarea>
             sortRow.classList.toggle('hidden', !isVisitados);
             cardsList.classList.toggle('hidden', !isVisitados);
             wishlistListEl.classList.toggle('hidden', isVisitados);
+            atualizarAvisoNota();
             if (isVisitados) {
                 wishlistEmptyState.classList.add('hidden');
                 wishlistPermissionError.classList.add('hidden');
@@ -1514,7 +1585,7 @@ Obs: comentário livre"></textarea>
             const en = dados || entries.find(e => e.id === id);
             if (!en) return;
             const pratos = Array.isArray(en.pratos) ? en.pratos : [];
-            const linhas = pratos.filter(p => p.nome).map(p => `- ${p.nome}${p.nota ? ' (nota ' + p.nota + ')' : ''}`);
+            const linhas = pratos.filter(p => p.nome).map(p => `- ${p.nome}${notaVista(p) ? ' (nota ' + notaVista(p) + ')' : ''}`);
 
             let texto = `🍽️ ${en.restaurante || 'Restaurante'}`;
             if (en.tipo) texto += ` · ${en.tipo}`;
@@ -1719,6 +1790,7 @@ Obs: comentário livre"></textarea>
                 sortRow.classList.remove('hidden');
                 cardsList.classList.remove('hidden');
                 wishlistListEl.classList.add('hidden');
+                notaPendenteEl.classList.add('hidden');
                 window.closeMenuModal();
                 loginScreen.classList.remove('hidden');
                 appDiv.classList.add('hidden');
@@ -1776,9 +1848,25 @@ Obs: comentário livre"></textarea>
             if (currentTab === 'visitados') renderCards(); else renderWishlist();
         });
 
+        // Aviso no topo da lista: pratos em que o outro já deu nota e eu ainda não
+        const notaPendenteEl = document.getElementById('nota-pendente');
+        const visitasPendentes = () => entries.filter(en => pendentesDe(en).length).sort(SORTERS.recentes);
+        const atualizarAvisoNota = () => {
+            const n = entriesLoaded ? entries.reduce((t, en) => t + pendentesDe(en).length, 0) : 0;
+            notaPendenteEl.classList.toggle('hidden', !n || currentTab !== 'visitados');
+            if (!n) return;
+            notaPendenteEl.querySelector('.nota-pendente-txt').textContent =
+                `${n} ${n === 1 ? 'prato esperando' : 'pratos esperando'} sua nota`;
+        };
+        notaPendenteEl.addEventListener('click', () => {
+            const en = visitasPendentes()[0];
+            if (en) openNotaModal(en.id);
+        });
+
         const renderCards = () => {
             renderFilterChips();
             renderNotaFilterChips();
+            atualizarAvisoNota();
 
             const has = (v) => fold(v).includes(searchTerm);
             const visitMatches = (en) => has(en.restaurante) || has(en.tipo) || has(en.obs)
@@ -1811,9 +1899,8 @@ Obs: comentário livre"></textarea>
 
             filtered.forEach((g, index) => {
                 const pratos = bestDishes(g.visits);
-                const dishes = pratos.slice(0, 3).map(p =>
-                    `<span class="dish ${notaTone(p.nota)}">${escapeHtml(p.nome) || 'Prato'}${p.nota ? ` <b>${escapeHtml(p.nota)}</b>` : ''}</span>`
-                ).join('');
+                const dishes = pratos.slice(0, 3).map(dishChip).join('');
+                const faltaNota = g.visits.some(v => pendentesDe(v).length);
                 const extra = pratos.length > 3 ? `<span class="dish-more">+${pratos.length - 3}</span>` : '';
                 const dishesHtml = (dishes || extra) ? `<div class="dishes">${dishes}${extra}</div>` : '';
 
@@ -1848,6 +1935,7 @@ Obs: comentário livre"></textarea>
                         <div class="card-info">
                             <h3 class="card-title">${escapeHtml(g.nome) || 'Sem nome'}</h3>
                             ${meta ? `<p class="card-meta">${meta}</p>` : ''}
+                            ${faltaNota ? '<p class="card-falta"><i class="fas fa-lock"></i>Falta sua nota</p>' : ''}
                         </div>
                         <div class="score ${toneOf(g.avg)}" title="Nota média">${g.avg !== null ? fmtNota(g.avg) : '–'}</div>
                     </div>
@@ -1924,7 +2012,7 @@ Obs: comentário livre"></textarea>
             profileTitleEl.innerText = profileRestaurantName;
 
             // Média de todas as notas numéricas dadas aos pratos, somando todas as visitas
-            const notas = visits.flatMap(v => Array.isArray(v.pratos) ? v.pratos : []).map(p => parseNota(p.nota)).filter(n => !isNaN(n));
+            const notas = visits.flatMap(v => Array.isArray(v.pratos) ? v.pratos : []).map(p => parseNota(notaVista(p))).filter(n => !isNaN(n));
             const avg = notas.length ? notas.reduce((s, n) => s + n, 0) / notas.length : null;
             profileSubtitleEl.innerHTML = `
                 ${profileRestaurantTipo ? `<span class="pill amber">${escapeHtml(profileRestaurantTipo)}</span>` : ''}
@@ -1938,9 +2026,15 @@ Obs: comentário livre"></textarea>
             const hero = profilePhotos.length ? `<button type="button" class="cover detail-hero" aria-label="Ver fotos">${imgHtml(profilePhotos[0], IMG_COVER)}${profilePhotos.length > 1 ? `<span class="thumb-count"><i class="fas fa-images"></i>${profilePhotos.length}</span>` : ''}</button>` : '';
 
             profileBodyEl.innerHTML = mapa + hero + visits.map(v => {
-                const badges = (Array.isArray(v.pratos) ? v.pratos : []).map(p =>
-                    `<span class="dish ${notaTone(p.nota)}">${escapeHtml(p.nome) || 'Prato'}${p.nota ? ` <b>${escapeHtml(p.nota)}</b>` : ''}</span>`
-                ).join('');
+                const badges = pratosDe(v).map(dishChip).join('');
+                // depois que os dois votaram: quem gostou mais
+                const casal = pratosDe(v).filter(p => !faltaMinhaNota(p) && !isNaN(parseNota(p.notaMatheus)) && !isNaN(parseNota(p.notaNaju))).map(p => {
+                    const m = parseNota(p.notaMatheus), n = parseNota(p.notaNaju);
+                    const quem = m === n ? 'mesma nota' : `${m > n ? 'Matheus' : 'Naju'} gostou mais`;
+                    return `<p class="nota-casal"><b>${escapeHtml(p.nome) || 'Prato'}</b> · Matheus ${escapeHtml(p.notaMatheus)} · Naju ${escapeHtml(p.notaNaju)} · <span>${quem}</span></p>`;
+                }).join('');
+                const pend = pendentesDe(v).length;
+                const darNota = pend ? `<button type="button" class="btn btn-soft btn-sm btn-block nota-dar" data-act="nota"><i class="fas fa-lock"></i>Dar minha nota${pend > 1 ? ` (${pend} pratos)` : ''}</button>` : '';
                 const tags = Array.isArray(v.tags) ? v.tags : [];
                 const fotos = Array.isArray(v.fotos) ? v.fotos : [];
                 return `
@@ -1952,6 +2046,8 @@ Obs: comentário livre"></textarea>
                             <button type="button" class="link-btn" data-act="edit">Editar</button>
                         </div>
                         <div class="dishes">${badges || '<span class="dish-more">Sem pratos registrados</span>'}</div>
+                        ${casal ? `<div class="notas-casal">${casal}</div>` : ''}
+                        ${darNota}
                         ${v.obs ? `<div class="visit-obs">${escapeHtml(v.obs)}</div>` : ''}
                         ${fotosEsperando.get(v.id) ? `<div class="visit-pending"><i class="fas fa-cloud-arrow-up"></i>${fotosEsperando.get(v.id)} foto${fotosEsperando.get(v.id) > 1 ? 's' : ''} esperando internet</div>` : ''}
                         ${tags.length ? `<div class="tags">${tags.map(t => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
@@ -1993,7 +2089,78 @@ Obs: comentário livre"></textarea>
             const id = btn.closest('.visit-item').dataset.id;
             if (btn.dataset.act === 'fav') toggleFavorito(id);
             else if (btn.dataset.act === 'share') shareEntry(id);
+            else if (btn.dataset.act === 'nota') openNotaModal(id);
             else openEditModal(id);
+        });
+
+        // ===================== DAR MINHA NOTA =====================
+        // Tela leve com só os pratos em que o outro já votou e eu não. A nota dele(a) não aparece aqui.
+        const notaModal = document.getElementById('nota-modal');
+        const notaBodyEl = document.getElementById('nota-body');
+        const btnSaveNota = document.getElementById('btn-save-nota');
+        let notaEntryId = null;
+        const notaGridHtml = (rotulo) => `<div class="nota-grid" role="group" aria-label="${escapeHtml(rotulo)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-nota="${i + 1}" aria-pressed="false">${i + 1}</button>`).join('')}</div>`;
+
+        window.openNotaModal = (id) => {
+            const en = entries.find(e => e.id === id);
+            if (!en || !pendentesDe(en).length) return;
+            notaEntryId = id;
+            const outro = outroNome();
+            document.getElementById('nota-title').textContent = en.restaurante || 'Sua nota';
+            document.getElementById('nota-sub').textContent = `${en.data ? formatDateShort(en.data) + ' · ' : ''}${outro} já deu a nota. A ${outro === 'Naju' ? 'dela' : 'dele'} aparece depois da sua.`;
+            notaBodyEl.innerHTML = pratosDe(en).map((p, i) => faltaMinhaNota(p) ? `
+                <div class="nota-item" data-i="${i}">
+                    <p class="nota-item-nome">${escapeHtml(p.nome) || 'Prato'}</p>
+                    ${notaGridHtml('Sua nota para ' + (p.nome || 'o prato'))}
+                </div>` : '').join('');
+            btnSaveNota.disabled = false;
+            notaModal.classList.remove('hidden');
+            notaModal.classList.add('flex');
+            notaBodyEl.scrollTop = 0;
+        };
+        window.closeNotaModal = () => {
+            notaModal.classList.add('hidden');
+            notaModal.classList.remove('flex');
+            notaEntryId = null;
+        };
+
+        notaBodyEl.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-nota]');
+            if (!b) return;
+            const item = b.closest('.nota-item');
+            item.dataset.v = item.dataset.v === b.dataset.nota ? '' : b.dataset.nota;
+            item.querySelectorAll('[data-nota]').forEach(x => {
+                const on = x.dataset.nota === item.dataset.v;
+                x.className = on ? `on ${notaTone(x.dataset.nota)}` : '';
+                x.setAttribute('aria-pressed', String(on));
+            });
+        });
+
+        btnSaveNota.addEventListener('click', async () => {
+            const id = notaEntryId;
+            const en = entries.find(e => e.id === id);
+            const escolhidas = [...notaBodyEl.querySelectorAll('.nota-item')].filter(it => it.dataset.v);
+            if (!en) { window.closeNotaModal(); return; }
+            if (!escolhidas.length) { toast('Toque numa nota primeiro'); return; }
+            // parte sempre dos dados mais novos, para não desfazer o que o outro mudou
+            const pratos = pratosDe(en).map(p => ({ ...p }));
+            escolhidas.forEach(it => {
+                const p = pratos[+it.dataset.i];
+                if (!p || p[campoEu()]) return;
+                p[campoEu()] = it.dataset.v;
+                p.nota = notaDoCasal(p.notaMatheus, p.notaNaju);
+            });
+            btnSaveNota.disabled = true;
+            try {
+                await commitWrite(updateDoc(doc(db, "avaliacoes", id), { pratos, editadoPorEmail: currentUser.email }));
+                window.closeNotaModal();
+                toast(escolhidas.length > 1 ? 'Notas salvas' : 'Nota salva');
+            } catch (err) {
+                console.error('Erro ao salvar a nota:', err);
+                toast('Não foi possível salvar a nota');
+            } finally {
+                btnSaveNota.disabled = false;
+            }
         });
 
         // Registrar uma nova visita a partir do perfil já preenche restaurante e tipo
@@ -2468,7 +2635,7 @@ Obs: comentário livre"></textarea>
             }
             const lugares = groupVisits(entries).sort(GROUP_SORTERS.recentes);
             const ano = todayLocal().slice(0, 4);
-            const allNotas = entries.flatMap(en => Array.isArray(en.pratos) ? en.pratos : []).map(p => parseNota(p.nota)).filter(n => !isNaN(n));
+            const allNotas = entries.flatMap(en => Array.isArray(en.pratos) ? en.pratos : []).map(p => parseNota(notaVista(p))).filter(n => !isNaN(n));
             const notaMedia = allNotas.length ? allNotas.reduce((t, n) => t + n, 0) / allNotas.length : null;
 
             const tipoCounts = {};
@@ -2494,7 +2661,7 @@ Obs: comentário livre"></textarea>
 
             // melhores pratos (cada prato conta uma vez por lugar, com a nota mais recente)
             const pratos = lugares.filter(g => normalizeName(g.nome)).flatMap(g => bestDishes(g.visits)
-                .filter(p => p.nome && !isNaN(parseNota(p.nota))).map(p => ({ ...p, lugar: g.nome, num: parseNota(p.nota) })))
+                .filter(p => p.nome && !isNaN(parseNota(notaVista(p)))).map(p => ({ ...p, lugar: g.nome, num: parseNota(notaVista(p)) })))
                 .sort((a, b) => b.num - a.num).slice(0, 5);
             const pratosHtml = pratos.length ? secaoResumo('Melhores pratos', 'pratos', pratos.map((p, i) => rankItem(i + 1, p.lugar, p.nome, p.lugar,
                 `<span class="pill ${toneOf(p.num)}">${escapeHtml(p.nota)}</span>`)).join('')) : '';
@@ -2608,40 +2775,66 @@ Obs: comentário livre"></textarea>
 
         const notaValida = (v) => /^([1-9]|10)$/.test(v);
 
-        // keep = true preserva notas antigas fora de 1-10 (edição e rascunho), pra não apagar nada ao salvar
-        const addPratoRow = (nome = '', nota = '', keep = false) => {
-            let value = String(nota ?? '').trim();
-            if (!keep && !notaValida(value)) value = '';
-
-            const row = document.createElement('div');
-            row.className = 'prato-row';
-            row.innerHTML = `
-                <div class="prato-head">
-                    <input type="text" class="input prato-nome" placeholder="Nome do prato" maxlength="150" autocomplete="off" enterkeyhint="next" aria-label="Nome do prato">
-                    <button type="button" class="icon-btn prato-remove" aria-label="Remover prato"><i class="fas fa-trash"></i></button>
-                </div>
-                <div class="nota-grid" role="group" aria-label="Nota do prato">
-                    ${Array.from({ length: 10 }, (_, i) => `<button type="button" data-nota="${i + 1}">${i + 1}</button>`).join('')}
-                </div>
-                <input type="hidden" class="prato-nota">
-                ${value && !notaValida(value) ? `<p class="hint">Nota salva: ${escapeHtml(value)}. Toque num número para trocar.</p>` : ''}`;
-            row.querySelector('.prato-nome').value = nome;
-            const hidden = row.querySelector('.prato-nota');
-
-            const paint = () => row.querySelectorAll('[data-nota]').forEach(b => {
+        // Liga uma fileira 1-10 a um campo escondido (tocar de novo no mesmo número desmarca)
+        const ligarNotaGrid = (grid, hidden) => {
+            const paint = () => grid.querySelectorAll('[data-nota]').forEach(b => {
                 const on = b.dataset.nota === hidden.value;
                 b.className = on ? `on ${notaTone(hidden.value)}` : '';
                 b.setAttribute('aria-pressed', String(on));
             });
-            hidden.value = value;
             paint();
-
-            row.querySelector('.nota-grid').addEventListener('click', (e) => {
+            grid.addEventListener('click', (e) => {
                 const b = e.target.closest('[data-nota]');
                 if (!b) return;
                 hidden.value = hidden.value === b.dataset.nota ? '' : b.dataset.nota;
                 paint();
             });
+        };
+        const notaHint = (v) => v && !notaValida(v) ? `<p class="hint">Nota salva: ${escapeHtml(v)}. Toque num número para trocar.</p>` : '';
+
+        // p = prato no formato salvo. keep = true (edição e rascunho) preserva tudo, até notas antigas fora de 1-10.
+        // .prato-nota é a sua nota (ou a "dos dois", no prato antigo); .prato-nota-outro é a da outra pessoa.
+        const addPratoRow = (p = {}, keep = false) => {
+            const limpa = (v) => { const s = String(v ?? '').trim(); return keep || notaValida(s) ? s : ''; };
+            const legado = !!(keep && String(p.nota ?? '').trim() && !temNotaSeparada(p));
+            const outro = outroNome();
+            const minha = legado ? limpa(p.nota) : limpa(keep ? p[campoEu()] : (p[campoEu()] ?? p.nota));
+            const outra = legado || !keep ? '' : limpa(p[campoOutro()]);
+            const trancada = !!(outra && !minha);   // o outro votou e você não: a nota dele(a) fica escondida
+
+            const row = document.createElement('div');
+            row.className = 'prato-row';
+            if (legado) row.dataset.legado = '1';
+            row.innerHTML = `
+                <div class="prato-head">
+                    <input type="text" class="input prato-nome" placeholder="Nome do prato" maxlength="150" autocomplete="off" enterkeyhint="next" aria-label="Nome do prato">
+                    <button type="button" class="icon-btn prato-remove" aria-label="Remover prato"><i class="fas fa-trash"></i></button>
+                </div>
+                <p class="nota-label">${legado ? 'Nota dos dois' : 'Sua nota'}</p>
+                ${notaGridHtml(legado ? 'Nota dos dois' : 'Sua nota').replace('nota-grid', 'nota-grid nota-eu')}
+                <input type="hidden" class="prato-nota">
+                ${notaHint(minha)}
+                ${legado ? '' : `<input type="hidden" class="prato-nota-outro">
+                <div class="nota-outro">${trancada
+                    ? `<p class="nota-trancada"><i class="fas fa-lock"></i>${outro} já deu a nota</p>`
+                    : outra ? '' : `<button type="button" class="link-btn prato-outro-btn"><i class="fas fa-plus"></i>nota ${daNaju(outro)}</button>`}</div>`}`;
+            row.querySelector('.prato-nome').value = p.nome || '';
+            const hidden = row.querySelector('.prato-nota');
+            hidden.value = minha;
+            ligarNotaGrid(row.querySelector('.nota-eu'), hidden);
+
+            if (!legado) {
+                const hiddenOutro = row.querySelector('.prato-nota-outro');
+                hiddenOutro.value = outra;
+                const box = row.querySelector('.nota-outro');
+                const abrirOutro = () => {
+                    box.innerHTML = `<p class="nota-label">Nota ${daNaju(outro)}</p>${notaGridHtml('Nota ' + daNaju(outro))}${notaHint(outra)}`;
+                    ligarNotaGrid(box.querySelector('.nota-grid'), hiddenOutro);
+                };
+                if (outra && !trancada) abrirOutro();
+                const link = row.querySelector('.prato-outro-btn');
+                if (link) link.addEventListener('click', abrirOutro);
+            }
             row.querySelector('.prato-remove').addEventListener('click', () => { row.remove(); renderDishSuggestions(); });
             // Enter no nome do prato pula para o próximo
             row.querySelector('.prato-nome').addEventListener('keydown', (e) => {
@@ -2655,7 +2848,20 @@ Obs: comentário livre"></textarea>
 
         const renderPratosRows = (pratos, keep = false) => {
             pratosList.innerHTML = '';
-            (pratos.length ? pratos : [{ nome: '', nota: '' }]).forEach(p => addPratoRow(p.nome, p.nota, keep));
+            (pratos.length ? pratos : [{ nome: '', nota: '' }]).forEach(p => addPratoRow(p, keep));
+        };
+
+        // Lê uma fileira no formato salvo: { nome, notaMatheus?, notaNaju?, nota } (nota = média do casal)
+        const lerPrato = (row) => {
+            const nome = row.querySelector('.prato-nome').value;
+            const minha = row.querySelector('.prato-nota').value;
+            if (row.dataset.legado) return { nome, nota: minha };
+            const outra = row.querySelector('.prato-nota-outro')?.value || '';
+            const p = { nome };
+            if (minha) p[campoEu()] = minha;
+            if (outra) p[campoOutro()] = outra;
+            p.nota = notaDoCasal(minha, outra) || minha || outra;
+            return p;
         };
 
         document.getElementById('btn-add-prato').addEventListener('click', () => addPratoRow().querySelector('.prato-nome').focus());
@@ -2914,10 +3120,7 @@ Obs: comentário livre"></textarea>
             tags: $f('f-tags').value,
             obs: $f('f-obs').value,
             favorito: $f('f-favorito').checked,
-            pratos: [...pratosList.querySelectorAll('.prato-row')].map(row => ({
-                nome: row.querySelector('.prato-nome').value,
-                nota: row.querySelector('.prato-nota').value
-            })).filter(p => p.nome.trim() || p.nota)
+            pratos: [...pratosList.querySelectorAll('.prato-row')].map(lerPrato).filter(p => p.nome.trim() || p.nota)
         });
 
         const fillForm = (f) => {
@@ -3088,10 +3291,9 @@ Obs: comentário livre"></textarea>
                 return;
             }
 
-            const pratos = Array.from(document.querySelectorAll('#pratos-list .prato-row')).map(row => ({
-                nome: row.querySelector('.prato-nome').value.trim(),
-                nota: row.querySelector('.prato-nota').value.trim()
-            })).filter(p => p.nome || p.nota);
+            const pratos = Array.from(document.querySelectorAll('#pratos-list .prato-row'))
+                .map(row => { const p = lerPrato(row); p.nome = p.nome.trim(); p.nota = String(p.nota).trim(); return p; })
+                .filter(p => p.nome || p.nota);
 
             const tags = document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
 
