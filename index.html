@@ -403,9 +403,31 @@
         .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); }
         .stat-value { font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.1; color: var(--accent-ink); }
         .stat.tone-good .stat-value { color: var(--good); }
-        .stat.amber .stat-value { color: var(--amber); }
+        .stat.amber .stat-value { color: var(--amber-ink); }
         .stat-wide { grid-column: span 2; }
         .stat-value.sm { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stats-section { margin-top: 24px; }
+        .stats-section > h3 { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+        /* visitas por mês: uma série só, barras finas com topo arredondado */
+        .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; height: 132px; border-bottom: 1px solid var(--line); }
+        .month-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; padding: 0 1px 6px; border-radius: 8px; }
+        .month-fill { width: 100%; max-width: 22px; background: var(--accent); border-radius: 4px 4px 0 0; transition: opacity .15s; }
+        .month-bar.zero .month-fill { background: var(--fill-2); border-radius: 1px; }
+        .month-label { font-size: 10px; font-weight: 600; color: var(--muted); }
+        .months.has-sel .month-bar:not(.sel) .month-fill { opacity: .4; }
+        .month-bar.sel .month-label { color: var(--text); }
+        .month-caption { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+        .month-caption b { color: var(--text); }
+        /* listas do resumo */
+        .rank { display: flex; flex-direction: column; gap: 6px; }
+        .rank-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 12px 8px 14px; text-align: left; background: var(--fill); border-radius: 16px; }
+        .rank-pos { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--muted); width: 14px; flex: none; text-align: center; }
+        .rank-main { display: block; flex: 1; min-width: 0; }
+        .rank-title, .rank-sub { display: block; }
+        .rank-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rank-sub { font-size: 12.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rank-item .pill { flex: none; }
+        #profile-modal { z-index: 51; }   /* aberta pelo resumo, fica por cima dele */
 
         /* ===================== ROLETA ("não sei onde comer") ===================== */
         .wheel-stage { position: relative; width: min(300px, 78vw); aspect-ratio: 1; margin: 18px auto 6px; }
@@ -2389,58 +2411,126 @@ Obs: comentário livre"></textarea>
             </div>
         `;
 
+        const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+        // dias desde uma data 'AAAA-MM-DD' até hoje
+        const diasDesde = (data) => {
+            const [a, m, d] = (data || '').split('-').map(Number);
+            const [ha, hm, hd] = todayLocal().split('-').map(Number);
+            if (!a || !m || !d) return null;
+            return Math.round((Date.UTC(ha, hm - 1, hd) - Date.UTC(a, m - 1, d)) / 86400000);
+        };
+        const haQuanto = (dias) => dias < 14 ? `há ${plural(dias, 'dia', 'dias')}`
+            : dias < 60 ? `há ${plural(Math.floor(dias / 7), 'semana', 'semanas')}`
+            : dias < 365 ? `há ${plural(Math.floor(dias / 30.44), 'mês', 'meses')}`
+            : `há ${plural(Math.floor(dias / 365), 'ano', 'anos')}`;
+
+        const rankItem = (pos, nome, titulo, sub, pill) => `
+            <button type="button" class="rank-item" data-nome="${escapeHtml(nome)}">
+                <span class="rank-pos">${pos}</span>
+                <span class="rank-main"><span class="rank-title">${escapeHtml(titulo)}</span><span class="rank-sub">${escapeHtml(sub)}</span></span>
+                ${pill || ''}
+            </button>`;
+        const secaoResumo = (titulo, lista, html) => `<section class="stats-section"><h3>${titulo}</h3><div class="rank" data-list="${lista}">${html}</div></section>`;
+
+        // Visitas por mês nos últimos 12 meses (até o mês atual)
+        let mesesResumo = [];
+        const legendaMeses = () => {
+            const totalAno = mesesResumo.reduce((t, m) => t + m.n, 0);
+            return `<b>${plural(totalAno, 'visita', 'visitas')}</b> nos últimos 12 meses`;
+        };
+        const graficoMeses = () => {
+            const [ha, hm] = todayLocal().split('-').map(Number);
+            mesesResumo = Array.from({ length: 12 }, (_, i) => {
+                const dt = new Date(ha, hm - 12 + i, 1);
+                const chave = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+                return { chave, nome: `${MESES[dt.getMonth()]} ${dt.getFullYear()}`, curto: MESES[dt.getMonth()], n: entries.filter(en => (en.data || '').startsWith(chave)).length };
+            });
+            const max = Math.max(1, ...mesesResumo.map(m => m.n));
+            return `
+                <section class="stats-section">
+                    <h3>Visitas por mês</h3>
+                    <div class="months" role="group" aria-label="Visitas por mês nos últimos 12 meses">${mesesResumo.map(m => `
+                        <button type="button" class="month-bar${m.n ? '' : ' zero'}" data-mes="${m.chave}" data-n="${m.n}" aria-label="${m.nome}: ${plural(m.n, 'visita', 'visitas')}">
+                            <span class="month-fill" style="height:${m.n ? Math.max(6, Math.round(m.n / max * 92)) : 2}px"></span>
+                            <span class="month-label" aria-hidden="true">${m.curto}</span>
+                        </button>`).join('')}
+                    </div>
+                    <p id="month-caption" class="month-caption" aria-live="polite">${legendaMeses()}</p>
+                </section>`;
+        };
+
         window.openStatsModal = () => {
-            const totalVisitas = entries.length;
-            const distinctRestaurantes = new Set(entries.map(en => normalizeName(en.restaurante)).filter(Boolean)).size;
-            const totalFavoritos = entries.filter(en => en.favorito).length;
+            if (!entries.length) {
+                statsBodyEl.innerHTML = `<div class="no-results">Ainda não há visitas registradas. Quando vocês registrarem a primeira, o resumo aparece aqui.${wishlist.length ? `<br>Na lista Quero visitar: ${plural(wishlist.length, 'lugar', 'lugares')}.` : ''}</div>`;
+                statsModal.classList.remove('hidden');
+                statsModal.classList.add('flex');
+                return;
+            }
+            const lugares = groupVisits(entries).sort(GROUP_SORTERS.recentes);
+            const ano = todayLocal().slice(0, 4);
+            const allNotas = entries.flatMap(en => Array.isArray(en.pratos) ? en.pratos : []).map(p => parseNota(p.nota)).filter(n => !isNaN(n));
+            const notaMedia = allNotas.length ? allNotas.reduce((t, n) => t + n, 0) / allNotas.length : null;
 
             const tipoCounts = {};
             entries.forEach(en => { if (en.tipo) tipoCounts[en.tipo] = (tipoCounts[en.tipo] || 0) + 1; });
-            let tipoTop = '—';
-            let tipoTopCount = 0;
-            Object.entries(tipoCounts).forEach(([tipo, count]) => {
-                if (count > tipoTopCount) { tipoTop = tipo; tipoTopCount = count; }
-            });
+            const [tipoTop, tipoTopCount] = Object.entries(tipoCounts).sort((a, b) => b[1] - a[1])[0] || ['—', 0];
+            const melhor = lugares.filter(g => g.avg !== null).sort((a, b) => b.avg - a.avg)[0];
 
-            const allNotas = [];
-            entries.forEach(en => (Array.isArray(en.pratos) ? en.pratos : []).forEach(p => {
-                const num = parseNota(p.nota);
-                if (!isNaN(num)) allNotas.push(num);
-            }));
-            const notaMedia = allNotas.length ? (allNotas.reduce((s, n) => s + n, 0) / allNotas.length) : null;
-
-            // Restaurante com a melhor média (considerando todas as visitas dele juntas)
-            const porRestaurante = {};
-            entries.forEach(en => {
-                const key = normalizeName(en.restaurante);
-                if (!key) return;
-                if (!porRestaurante[key]) porRestaurante[key] = { nome: en.restaurante, notas: [] };
-                (Array.isArray(en.pratos) ? en.pratos : []).forEach(p => {
-                    const num = parseNota(p.nota);
-                    if (!isNaN(num)) porRestaurante[key].notas.push(num);
-                });
-            });
-            let melhorNome = '—';
-            let melhorMedia = -1;
-            Object.values(porRestaurante).forEach(r => {
-                if (!r.notas.length) return;
-                const media = r.notas.reduce((s, n) => s + n, 0) / r.notas.length;
-                if (media > melhorMedia) { melhorMedia = media; melhorNome = r.nome; }
-            });
-
-            statsBodyEl.innerHTML = `<div class="stats">${[
-                statTile('Restaurantes', distinctRestaurantes),
-                statTile('Visitas', totalVisitas),
+            const tiles = `<div class="stats">${[
+                statTile('Restaurantes', lugares.filter(g => normalizeName(g.nome)).length),
+                statTile('Visitas', entries.length),
                 statTile('Nota média', notaMedia !== null ? fmtNota(notaMedia) : '—', notaMedia !== null ? toneOf(notaMedia) : ''),
-                statTile('Favoritos', totalFavoritos),
-                statTile('Tipo mais visitado', tipoTop === '—' ? '—' : `${escapeHtml(tipoTop)} · ${tipoTopCount}x`, 'stat-wide', true),
-                statTile('Melhor restaurante', melhorMedia >= 0 ? escapeHtml(melhorNome) : '—', 'stat-wide tone-good', true),
-                statTile('Na lista de desejos', wishlist.length, 'stat-wide amber')
+                statTile(`Visitas em ${ano}`, entries.filter(en => (en.data || '').startsWith(ano)).length),
+                statTile('Tipo mais visitado', tipoTopCount ? `${escapeHtml(tipoTop)} · ${tipoTopCount}x` : '—', 'stat-wide', true),
+                statTile('Melhor restaurante', melhor ? `${escapeHtml(melhor.nome)} · ${fmtNota(melhor.avg)}` : '—', 'stat-wide tone-good', true)
             ].join('')}</div>`;
 
+            // lugares com mais de uma visita
+            const mais = lugares.filter(g => normalizeName(g.nome) && g.visits.length > 1)
+                .sort((a, b) => b.visits.length - a.visits.length).slice(0, 5);
+            const maisHtml = mais.length ? secaoResumo('Mais visitados', 'mais', mais.map((g, i) => rankItem(i + 1, g.nome, g.nome,
+                `${plural(g.visits.length, 'visita', 'visitas')}${g.last.data ? ' · última ' + formatDateShort(g.last.data) : ''}`,
+                g.avg !== null ? `<span class="pill ${toneOf(g.avg)}">${fmtNota(g.avg)}</span>` : '')).join('')) : '';
+
+            // melhores pratos (cada prato conta uma vez por lugar, com a nota mais recente)
+            const pratos = lugares.filter(g => normalizeName(g.nome)).flatMap(g => bestDishes(g.visits)
+                .filter(p => p.nome && !isNaN(parseNota(p.nota))).map(p => ({ ...p, lugar: g.nome, num: parseNota(p.nota) })))
+                .sort((a, b) => b.num - a.num).slice(0, 5);
+            const pratosHtml = pratos.length ? secaoResumo('Melhores pratos', 'pratos', pratos.map((p, i) => rankItem(i + 1, p.lugar, p.nome, p.lugar,
+                `<span class="pill ${toneOf(p.num)}">${escapeHtml(p.nota)}</span>`)).join('')) : '';
+
+            // lugares bons (média 8+) sem visita há 2 meses ou mais
+            const saudade = lugares.map(g => ({ g, dias: diasDesde(g.last.data) }))
+                .filter(x => normalizeName(x.g.nome) && x.g.avg !== null && x.g.avg >= 8 && x.dias !== null && x.dias >= 60)
+                .sort((a, b) => b.dias - a.dias).slice(0, 3);
+            const saudadeHtml = saudade.length ? secaoResumo('Faz tempo que não voltamos', 'saudade', saudade.map((x, i) => rankItem(i + 1, x.g.nome, x.g.nome,
+                `${haQuanto(x.dias)}${x.g.tipo ? ' · ' + x.g.tipo : ''}`,
+                `<span class="pill ${toneOf(x.g.avg)}">${fmtNota(x.g.avg)}</span>`)).join('')) : '';
+
+            const desejos = wishlist.length ? `<div class="stats" style="margin-top:24px">${statTile('Na lista Quero visitar', wishlist.length, 'stat-wide amber')}</div>` : '';
+
+            statsBodyEl.innerHTML = tiles + graficoMeses() + saudadeHtml + maisHtml + pratosHtml + desejos;
+            statsBodyEl.scrollTop = 0;
             statsModal.classList.remove('hidden');
             statsModal.classList.add('flex');
         };
+
+        statsBodyEl.addEventListener('click', (e) => {
+            const bar = e.target.closest('.month-bar');
+            if (bar) {
+                const meses = bar.parentElement;
+                const jaSel = bar.classList.contains('sel');
+                meses.querySelectorAll('.month-bar').forEach(b => b.classList.remove('sel'));
+                meses.classList.toggle('has-sel', !jaSel);
+                const m = mesesResumo.find(x => x.chave === bar.dataset.mes);
+                if (!jaSel) bar.classList.add('sel');
+                document.getElementById('month-caption').innerHTML = jaSel || !m ? legendaMeses()
+                    : `<b>${m.nome}</b> · ${m.n ? plural(m.n, 'visita', 'visitas') : 'nenhuma visita'}`;
+                return;
+            }
+            const item = e.target.closest('.rank-item');
+            if (item && item.dataset.nome) window.openProfileModal(item.dataset.nome);
+        });
 
         window.closeStatsModal = () => {
             statsModal.classList.add('hidden');
