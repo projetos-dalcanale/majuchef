@@ -503,6 +503,8 @@
         .visit-item .dishes { margin-top: 0; }
         .visit-pending { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
         .visit-obs { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 10px; }
+        .visit-autor { margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--muted); }
+        .wish-autor { margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
         .visit-photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
         .visit-thumb { width: 60px; height: 60px; border-radius: 12px; overflow: hidden; display: block; }
         .visit-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1472,6 +1474,8 @@ Obs: comentário livre"></textarea>
         // outro e-mail autorizado é tratado como sendo o dela.
         const EMAIL_MATHEUS = 'matheusdfagundes2612@gmail.com';
         const getFirstName = (email) => ((email || '').toLowerCase() === EMAIL_MATHEUS ? 'Matheus' : 'Naju');
+        // Autor gravado no registro; vazio se o registro é antigo e não tem (nunca chutar "Naju")
+        const autorDe = (email) => (email ? getFirstName(email) : '');
         const GREETINGS = [
             'O que vamos comer hoje?',
             'Bora registrar o próximo lugar?',
@@ -2217,6 +2221,7 @@ Obs: comentário livre"></textarea>
                         ${fotosEsperando.get(v.id) ? `<div class="visit-pending"><i class="fas fa-cloud-arrow-up"></i>${fotosEsperando.get(v.id)} foto${fotosEsperando.get(v.id) > 1 ? 's' : ''} esperando internet</div>` : ''}
                         ${tags.length ? `<div class="tags">${tags.map(t => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
                         ${fotos.length ? `<div class="visit-photos">${fotos.map((url, i) => `<span class="visit-thumb" data-vid="${escapeHtml(v.id)}" data-idx="${i}">${imgHtml(url, IMG_THUMB)}</span>`).join('')}</div>` : ''}
+                        ${autorDe(v.criadoPorEmail) ? `<p class="visit-autor">Registrado por ${autorDe(v.criadoPorEmail)}</p>` : ''}
                     </section>
                 `;
             }).join('');
@@ -2398,6 +2403,7 @@ Obs: comentário livre"></textarea>
                             <h3 class="card-title">${escapeHtml(w.nome) || 'Sem nome'}</h3>
                             ${w.tipo ? `<p class="wish-tipo">${escapeHtml(w.tipo)}</p>` : ''}
                             ${w.motivo ? `<p class="card-meta wrap">${escapeHtml(w.motivo)}</p>` : ''}
+                            ${autorDe(w.criadoPorEmail) ? `<p class="wish-autor">ideia ${autorDe(w.criadoPorEmail) === 'Naju' ? 'da' : 'do'} ${autorDe(w.criadoPorEmail)}</p>` : ''}
                         </div>
                         ${link ? `<a class="icon-btn wish-link" href="${escapeHtml(w.link)}" target="_blank" rel="noopener noreferrer" aria-label="${link.label}"><i class="${link.icon}"></i></a>` : ''}
                     </div>`;
