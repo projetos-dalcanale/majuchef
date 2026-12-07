@@ -529,6 +529,25 @@
             opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; max-width: 90vw;
         }
         .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast.acima { bottom: calc(160px + env(safe-area-inset-bottom)); }
+        /* barra "Visita excluída · Desfazer" */
+        .undo-bar {
+            /* acima das abas (30) e abaixo das janelas (50+): abrir outra tela não fica tampado por ela */
+            position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%);
+            width: calc(100% - 32px); max-width: 488px; display: flex; align-items: center; gap: 12px; padding: 4px 6px 4px 18px;
+            background: var(--text); color: var(--bg); border-radius: 18px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .45); animation: undo-in .22s ease-out;
+        }
+        .undo-txt { flex: 1; min-width: 0; }
+        .undo-btn { min-height: 44px; padding: 0 14px; border-radius: 14px; color: #fda4af; font-weight: 700; }
+        :root.dark .undo-btn { color: #be123c; }   /* no escuro a barra é clara */
+        @keyframes undo-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+        @media (prefers-reduced-motion: reduce) { .undo-bar { animation: none; } }
+        /* lembrete de backup */
+        .aviso-backup { margin-bottom: 12px; padding: 12px 12px 12px 16px; border-radius: 16px; background: var(--fill); }
+        .aviso-backup-txt { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+        .aviso-backup-txt i { color: var(--accent); }
+        .aviso-backup-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 
         /* ===================== FOTOS (capa, carregamento suave) ===================== */
         .lazy-img { opacity: 0; transition: opacity .35s ease; }
@@ -640,6 +659,13 @@
             <button type="button" id="nota-pendente" class="nota-pendente hidden">
                 <i class="fas fa-lock"></i><span class="nota-pendente-txt"></span><i class="fas fa-chevron-right nota-pendente-seta"></i>
             </button>
+            <div id="aviso-backup" class="aviso-backup hidden" role="status">
+                <p class="aviso-backup-txt"><i class="fas fa-box-archive"></i><span></span></p>
+                <div class="aviso-backup-acoes">
+                    <button type="button" id="btn-backup-depois" class="btn btn-ghost btn-sm">Agora não</button>
+                    <button type="button" id="btn-backup-agora" class="btn btn-primary btn-sm"><i class="fas fa-download"></i>Exportar</button>
+                </div>
+            </div>
             <div id="cards-list"></div>
 
             <div id="wishlist-empty-state" class="empty hidden">
@@ -926,6 +952,10 @@ Obs: comentário livre"></textarea>
 
     <div id="offline-bar" class="offline-bar hidden" role="status"><i class="fas fa-wifi"></i>Sem internet · mostrando dados salvos</div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="undo-bar" class="undo-bar hidden" role="status" aria-live="polite">
+        <span class="undo-txt"></span>
+        <button type="button" id="btn-undo" class="undo-btn">Desfazer</button>
+    </div>
 
     <div id="app-dialog" class="dialog-root hidden" data-close="closeAppDialog">
         <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-msg">
@@ -1250,6 +1280,8 @@ Obs: comentário livre"></textarea>
                 const todas = await naFila('readonly', st => st.getAll());
                 for (const f of todas) {
                     if (!navigator.onLine || !currentUser) break;
+                    // visita acabou de ser excluída e ainda pode voltar: a foto espera na fila
+                    if (desfazerAtual && desfazerAtual.colecao === 'avaliacoes' && desfazerAtual.id === f.entryId) continue;
                     let url;
                     try { url = await uploadPhotoToCloudinary(new Blob([f.dados], { type: f.tipo })); }
                     catch (err) { console.warn('Envio da foto adiado:', err); break; }
@@ -1354,6 +1386,8 @@ Obs: comentário livre"></textarea>
         let toastTimer = null;
         const toast = (msg) => {
             toastEl.textContent = msg;
+            // com a barra de desfazer aberta, o aviso sobe para não ficar por cima dela
+            toastEl.classList.toggle('acima', !document.getElementById('undo-bar').classList.contains('hidden'));
             toastEl.classList.add('show');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
@@ -1397,6 +1431,40 @@ Obs: comentário livre"></textarea>
             (o.danger && o.cancel !== false ? dialogCancel : dialogOk).focus({ preventScroll: true });
         })));
         const tell = (title, message) => ask({ title, message, cancel: false });
+
+        // ===================== DESFAZER EXCLUSÃO =====================
+        // Excluir não pergunta: apaga na hora e oferece "Desfazer" por 8 s. Desfazer grava de
+        // volta o mesmo documento (mesmo código, todos os campos). Só a última exclusão volta.
+        const DESFAZER_MS = 8000;
+        const undoBar = document.getElementById('undo-bar');
+        let desfazerAtual = null;   // { colecao, id, dados, sucesso, timer }
+        const esconderDesfazer = () => {
+            if (desfazerAtual) clearTimeout(desfazerAtual.timer);
+            desfazerAtual = null;
+            undoBar.classList.add('hidden');
+        };
+        const mostrarDesfazer = (texto, colecao, id, dados, sucesso) => {
+            if (desfazerAtual) clearTimeout(desfazerAtual.timer);
+            toastEl.classList.remove('show');
+            undoBar.querySelector('.undo-txt').textContent = texto;
+            undoBar.classList.remove('hidden');
+            desfazerAtual = { colecao, id, dados, sucesso, timer: setTimeout(esconderDesfazer, DESFAZER_MS) };
+        };
+        // cópia do documento sem o id (que é o nome do documento, não um campo)
+        const copiaDoc = (o) => { const { id, ...resto } = JSON.parse(JSON.stringify(o)); return resto; };
+        document.getElementById('btn-undo').addEventListener('click', async () => {
+            const d = desfazerAtual;
+            if (!d) return;
+            esconderDesfazer();
+            try {
+                await commitWrite(setDoc(doc(db, d.colecao, d.id), d.dados));
+                toast(d.sucesso);
+                if (d.colecao === 'avaliacoes') enviarFila();
+            } catch (err) {
+                console.error('Erro ao desfazer:', err);
+                tell('Não deu para desfazer', 'Confira a internet e tente de novo.');
+            }
+        });
 
         // ===================== SAUDAÇÃO PERSONALIZADA =====================
         // Só existem duas contas (a do Matheus e a da Naju, criadas manualmente
@@ -1698,6 +1766,8 @@ Obs: comentário livre"></textarea>
             a.click();
             a.remove();
             URL.revokeObjectURL(url);
+            gravarLocal(BACKUP_ULTIMO, todayLocal());
+            atualizarAvisoBackup();
             toast('Backup exportado');
         });
 
@@ -1856,6 +1926,8 @@ Obs: comentário livre"></textarea>
                 cardsList.classList.remove('hidden');
                 wishlistListEl.classList.add('hidden');
                 notaPendenteEl.classList.add('hidden');
+                avisoBackupEl.classList.add('hidden');
+                esconderDesfazer();
                 window.closeMenuModal();
                 loginScreen.classList.remove('hidden');
                 appDiv.classList.add('hidden');
@@ -1916,13 +1988,38 @@ Obs: comentário livre"></textarea>
         // Aviso no topo da lista: pratos em que o outro já deu nota e eu ainda não
         const notaPendenteEl = document.getElementById('nota-pendente');
         const visitasPendentes = () => entries.filter(en => pendentesDe(en).length).sort(SORTERS.recentes);
-        const atualizarAvisoNota = () => {
+        const atualizarAvisoPratos = () => {
             const n = entriesLoaded ? entries.reduce((t, en) => t + pendentesDe(en).length, 0) : 0;
             notaPendenteEl.classList.toggle('hidden', !n || currentTab !== 'visitados');
             if (!n) return;
             notaPendenteEl.querySelector('.nota-pendente-txt').textContent =
                 `${n} ${n === 1 ? 'prato esperando' : 'pratos esperando'} sua nota`;
         };
+        const atualizarAvisoNota = () => { atualizarAvisoPratos(); atualizarAvisoBackup(); };
+
+        // ===================== LEMBRETE DE BACKUP =====================
+        // Guardado só neste celular (localStorage): data do último backup e do último "Agora não".
+        const BACKUP_ULTIMO = 'majuchef-ultimo-backup', BACKUP_ADIADO = 'majuchef-backup-adiado';
+        const lerLocal = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+        const gravarLocal = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem espaço: ignora */ } };
+        const avisoBackupEl = document.getElementById('aviso-backup');
+        const atualizarAvisoBackup = () => {
+            const ultimo = lerLocal(BACKUP_ULTIMO), adiado = lerLocal(BACKUP_ADIADO);
+            const diasUltimo = ultimo ? diasDesde(ultimo) : null;
+            const mostrar = entriesLoaded && entries.length > 0 && currentTab === 'visitados'
+                && !(adiado && diasDesde(adiado) < 7)
+                && (diasUltimo === null || diasUltimo >= 30);
+            avisoBackupEl.classList.toggle('hidden', !mostrar);
+            if (!mostrar) return;
+            avisoBackupEl.querySelector('.aviso-backup-txt span').textContent = diasUltimo === null
+                ? 'Vocês ainda não fizeram backup neste celular.'
+                : `Faz ${diasUltimo} dias do último backup.`;
+        };
+        document.getElementById('btn-backup-agora').addEventListener('click', () => btnExport.click());
+        document.getElementById('btn-backup-depois').addEventListener('click', () => {
+            gravarLocal(BACKUP_ADIADO, todayLocal());
+            atualizarAvisoBackup();
+        });
         notaPendenteEl.addEventListener('click', () => {
             const en = visitasPendentes()[0];
             if (en) openNotaModal(en.id);
@@ -2401,11 +2498,11 @@ Obs: comentário livre"></textarea>
         btnDeleteWish.addEventListener('click', async () => {
             const id = draftWishId;
             if (!id) return;
-            const nome = document.getElementById('w-nome').value.trim() || 'Este lugar';
-            if (!(await ask({ title: 'Tirar da lista?', message: `${nome} sai da lista Quero visitar.`, ok: 'Tirar', danger: true }))) return;
+            const w = wishlist.find(x => x.id === id);
             try {
                 await commitWrite(deleteDoc(doc(db, "desejos", id)));
                 if (draftWishId === id) window.closeWishlistModal();
+                if (w) mostrarDesfazer('Saiu da lista', 'desejos', id, copiaDoc(w), 'Voltou para a lista');
             } catch (err) {
                 console.error('Erro ao excluir item da lista de desejos:', err);
                 tell('Não deu para excluir', 'Confira a internet e tente de novo.');
@@ -3493,11 +3590,11 @@ Obs: comentário livre"></textarea>
         btnDelete.addEventListener('click', async () => {
             const id = draftId;
             if (!id) return;
-            if (!(await ask({ title: 'Excluir esta visita?', message: 'Ela some do app e não dá para desfazer.', ok: 'Excluir', danger: true }))) return;
-            if (draftId !== id) return;
+            const en = entries.find(e => e.id === id);
             try {
                 await commitWrite(deleteDoc(doc(db, "avaliacoes", id)));
                 hideModal();
+                if (en) mostrarDesfazer('Visita excluída', 'avaliacoes', id, copiaDoc(en), 'Visita de volta');
             } catch (err) {
                 console.error('Erro ao excluir:', err);
                 tell('Não deu para excluir', 'Confira a internet e tente de novo.');
