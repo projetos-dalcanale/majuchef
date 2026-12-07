@@ -44,12 +44,26 @@ const trim = async (cacheName, max) => {
     for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
 };
 
+// Firebase vem de /firebasejs/<versão>/...: quando uma versão nova é guardada,
+// apaga as versões antigas (só depois de salvar a nova, para nunca ficar sem nenhuma offline).
+const isFirebase = (url) => url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
+const versaoFirebase = (url) => url.pathname.split('/')[2];
+const limparFirebaseAntigo = async (cache, url) => {
+    if (!isFirebase(url)) return;
+    for (const req of await cache.keys()) {
+        const u = new URL(req.url);
+        if (isFirebase(u) && versaoFirebase(u) !== versaoFirebase(url)) await cache.delete(req);
+    }
+};
+
 const staleWhileRevalidate = async (request, cacheName, limit) => {
     const cache = await caches.open(cacheName);
     const cached = await cache.match(request);
     const update = fetch(request).then((response) => {
         if (response && (response.ok || response.type === 'opaque')) {
-            cache.put(request, response.clone()).then(() => limit && trim(cacheName, limit));
+            cache.put(request, response.clone())
+                .then(() => limit && trim(cacheName, limit))
+                .then(() => limparFirebaseAntigo(cache, new URL(request.url)));
         }
         return response;
     }).catch(() => null);
@@ -74,6 +88,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     const cdn = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname)
-        || (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'));
+        || isFirebase(url);
     if (cdn) event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE));
 });
