@@ -94,7 +94,7 @@
         .hidden { display: none !important; }
         .flex { display: flex; }
         :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        body:has(.sheet-root:not(.hidden)) { overflow: hidden; }
+        body:has(.sheet-root:not(.hidden)), body:has(.dialog-root:not(.hidden)) { overflow: hidden; }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
         /* Tons por nota: < 5 vermelho, 5 a 7 laranja, 8 a 10 verde */
@@ -147,7 +147,7 @@
         .hint { font-size: 12px; color: var(--faint); margin: 6px 2px 0; }
         .section-head { display: flex; align-items: center; justify-content: space-between; margin: 22px 2px 8px; }
         .section-head .label { margin: 0; }
-        .link-btn { color: var(--accent-ink); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+        .link-btn { color: var(--accent-ink); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 
         details.paste { background: var(--fill); border-radius: 14px; padding: 0 14px; }
         details.paste summary { list-style: none; cursor: pointer; min-height: 46px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; color: var(--accent-ink); }
@@ -196,9 +196,13 @@
         .photo-tile { position: relative; width: 72px; height: 72px; border-radius: 16px; overflow: hidden; background: var(--fill); }
         .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .photo-tile .foto-remove-btn {
-            position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
-            background: rgba(0, 0, 0, .62); color: #fff; font-size: 10px; display: grid; place-items: center;
+            position: absolute; top: 0; right: 0; width: 36px; height: 36px; color: #fff; font-size: 10px;
+            display: grid; place-items: center;
         }
+        .photo-tile .foto-remove-btn::before {
+            content: ''; position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0, 0, 0, .62);
+        }
+        .photo-tile .foto-remove-btn i { position: relative; top: -3px; right: -3px; }
 
         /* ===================== BOTÕES ===================== */
         .btn {
@@ -213,9 +217,9 @@
         .btn-ghost { background: var(--fill); color: var(--text); }
         .btn-danger { background: var(--bad-soft); color: var(--bad); }
         .btn-block { width: 100%; }
-        .btn-sm { min-height: 40px; border-radius: 12px; font-size: 14px; padding: 0 16px; }
+        .btn-sm { min-height: 44px; border-radius: 12px; font-size: 14px; padding: 0 16px; }
         .icon-btn {
-            width: 40px; height: 40px; border-radius: 50%; display: inline-grid; place-items: center;
+            width: 44px; height: 44px; border-radius: 50%; display: inline-grid; place-items: center;
             color: var(--muted); font-size: 15px; transition: background .15s, color .15s; flex: none;
         }
         .icon-btn:hover { background: var(--fill); }
@@ -227,7 +231,7 @@
         .top-row { display: flex; align-items: center; justify-content: space-between; }
         .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--accent-ink); }
         .avatar {
-            width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line);
+            width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line);
             display: grid; place-items: center; font-weight: 700; color: var(--accent-ink); font-size: 15px; box-shadow: var(--shadow);
         }
         .page-title { font-family: var(--font-display); font-weight: 700; font-size: 34px; letter-spacing: -.02em; margin-top: 18px; line-height: 1.1; }
@@ -247,7 +251,7 @@
         .search input::placeholder { color: var(--faint); }
         .search input:focus { border-color: var(--accent); }
 
-        .chips-row { display: flex; gap: 8px; overflow-x: auto; margin: 10px -20px 0; padding: 2px 20px; scrollbar-width: none; }
+        .chips-row { display: flex; gap: 8px; overflow-x: auto; margin: 6px -20px -4px; padding: 6px 20px; scrollbar-width: none; }
         .chips-row::-webkit-scrollbar { display: none; }
         .chip-group { display: flex; gap: 8px; flex: none; }
         .chip {
@@ -261,7 +265,8 @@
         .chip.tone-bad::before, .chip.tone-mid::before, .chip.tone-good::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--t-fg); }
         .chip.tone-bad.is-active, .chip.tone-mid.is-active, .chip.tone-good.is-active { background: var(--t-fg); color: var(--surface); }
         .chip.tone-bad.is-active::before, .chip.tone-mid.is-active::before, .chip.tone-good.is-active::before { background: var(--surface); }
-        .chip select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+        .chip::after { content: ''; position: absolute; inset: -5px 0; }   /* área de toque de 46px */
+        .chip select { position: absolute; inset: -5px 0; width: 100%; height: calc(100% + 10px); opacity: 0; font-size: 16px; cursor: pointer; z-index: 1; }
 
         main { padding: 8px 20px 0; }
         #cards-list, #wishlist-list { display: flex; flex-direction: column; gap: 12px; }
@@ -354,6 +359,21 @@
             .sheet-root { align-items: center; padding: 24px; }
             .sheet { border-radius: 28px; max-height: 90vh; }
         }
+        /* janela de aviso/confirmação do app (no lugar das caixas do navegador) */
+        .dialog-root {
+            position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px;
+            background: rgba(24, 14, 16, .5); animation: fade .15s ease;
+        }
+        .dialog {
+            width: 100%; max-width: 340px; background: var(--surface); border-radius: 24px; padding: 22px 20px 16px;
+            box-shadow: var(--shadow); animation: dialog-in .22s cubic-bezier(.2, .8, .2, 1);
+        }
+        .dialog-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+        .dialog-msg { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.45; white-space: pre-line; max-height: 50vh; overflow-y: auto; }
+        .dialog-msg:empty { display: none; }
+        .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
+        .dialog-actions .btn { flex: 1; min-height: 46px; padding: 0 12px; }
+        @keyframes dialog-in { from { transform: scale(.94); opacity: 0; } }
         @keyframes fade { from { opacity: 0; } }
         @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 
@@ -802,6 +822,17 @@ Obs: comentário livre"></textarea>
     <div id="offline-bar" class="offline-bar hidden" role="status"><i class="fas fa-wifi"></i>Sem internet · mostrando dados salvos</div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+    <div id="app-dialog" class="dialog-root hidden" data-close="closeAppDialog">
+        <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-msg">
+            <h2 id="app-dialog-title" class="dialog-title"></h2>
+            <p id="app-dialog-msg" class="dialog-msg"></p>
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-ghost" data-answer="cancel">Cancelar</button>
+                <button type="button" class="btn btn-primary" data-answer="ok">OK</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -1143,6 +1174,45 @@ Obs: comentário livre"></textarea>
             toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
         };
 
+        // ===================== JANELA DE AVISO =====================
+        // No lugar do alert/confirm do navegador. ask() devolve true (OK) ou false (Cancelar,
+        // voltar, Esc ou toque fora). Pedidos seguidos esperam um o outro.
+        const dialogEl = document.getElementById('app-dialog');
+        const dialogOk = dialogEl.querySelector('[data-answer="ok"]');
+        const dialogCancel = dialogEl.querySelector('[data-answer="cancel"]');
+        let dialogResolve = null;
+        let dialogFila = Promise.resolve();
+        let dialogFoco = null;
+        const fecharDialogo = (resposta) => {
+            if (!dialogResolve) return;
+            const resolve = dialogResolve;
+            dialogResolve = null;
+            dialogEl.classList.add('hidden');
+            dialogEl.classList.remove('flex');
+            if (dialogFoco && document.contains(dialogFoco)) dialogFoco.focus({ preventScroll: true });
+            resolve(resposta);
+        };
+        window.closeAppDialog = () => fecharDialogo(false);
+        dialogEl.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-answer]');
+            if (b) fecharDialogo(b.dataset.answer === 'ok');
+        });
+        // { title, message, ok, cancel (false = só OK), danger }
+        const ask = (o) => (dialogFila = dialogFila.then(() => new Promise((resolve) => {
+            dialogFoco = document.activeElement;
+            document.getElementById('app-dialog-title').textContent = o.title || '';
+            document.getElementById('app-dialog-msg').textContent = o.message || '';
+            dialogOk.textContent = o.ok || 'OK';
+            dialogOk.className = `btn ${o.danger ? 'btn-danger' : 'btn-primary'}`;
+            dialogCancel.textContent = o.cancel || 'Cancelar';
+            dialogCancel.classList.toggle('hidden', o.cancel === false);
+            dialogResolve = resolve;
+            dialogEl.classList.remove('hidden');
+            dialogEl.classList.add('flex');
+            (o.danger && o.cancel !== false ? dialogCancel : dialogOk).focus({ preventScroll: true });
+        })));
+        const tell = (title, message) => ask({ title, message, cancel: false });
+
         // ===================== SAUDAÇÃO PERSONALIZADA =====================
         // Só existem duas contas (a do Matheus e a da Naju, criadas manualmente
         // no Firebase Console). O e-mail dele fica listado aqui; qualquer
@@ -1414,17 +1484,17 @@ Obs: comentário livre"></textarea>
                     await navigator.clipboard.writeText(texto);
                     toast('Texto copiado! Agora é só colar.');
                 } catch (err) {
-                    alert(texto);
+                    tell('Recomendação', texto);
                 }
             } else {
-                alert(texto);
+                tell('Recomendação', texto);
             }
         };
 
         // Exporta todos os registros (visitados + lista de desejos) como um
         // arquivo .json, pra servir de backup independente do Firebase.
         btnExport.addEventListener('click', () => {
-            if (!entries.length && !wishlist.length) { alert('Ainda não há registros para exportar.'); return; }
+            if (!entries.length && !wishlist.length) { tell('Nada para exportar ainda', 'Registrem uma visita ou um lugar na lista primeiro.'); return; }
             const backup = {
                 exportadoEm: new Date().toISOString(),
                 totalRegistros: entries.length,
@@ -1446,7 +1516,7 @@ Obs: comentário livre"></textarea>
         // Importa um arquivo .json exportado pelo próprio MajuChef, restaurando
         // os registros no Firestore (mesmo id = sobrescreve o que já existir).
         btnImport.addEventListener('click', () => {
-            if (!navigator.onLine) { alert('Sem internet. Conecte-se para importar um backup.'); return; }
+            if (!navigator.onLine) { tell('Sem internet', 'Conecte-se para importar um backup.'); return; }
             importFileInput.click();
         });
 
@@ -1462,11 +1532,11 @@ Obs: comentário livre"></textarea>
                 const desejosBackup = Array.isArray(backup.desejos) ? backup.desejos : [];
 
                 if (!registros.length && !desejosBackup.length) {
-                    alert('Esse arquivo não parece ser um backup válido do MajuChef.');
+                    tell('Arquivo não reconhecido', 'Esse arquivo não parece ser um backup do MajuChef.');
                     return;
                 }
                 const total = registros.length + desejosBackup.length;
-                if (!confirm(`Isso vai importar ${total} registro(s) desse backup. Itens com o mesmo ID que já existirem serão substituídos. Continuar?`)) return;
+                if (!(await ask({ title: 'Importar backup?', message: `Vão entrar ${total} ${total === 1 ? 'item' : 'itens'}. Os que já existirem no app com o mesmo código são substituídos.`, ok: 'Importar' }))) return;
 
                 for (const r of registros) {
                     if (!r || !r.id) continue;
@@ -1481,7 +1551,7 @@ Obs: comentário livre"></textarea>
                 toast('Backup importado com sucesso');
             } catch (err) {
                 console.error('Erro ao importar backup:', err);
-                alert('Não foi possível importar esse arquivo. Confira se é um backup exportado pelo próprio MajuChef, e se a coleção "desejos" já está liberada nas regras do Firestore.');
+                tell('Não deu para importar', 'Confira se o arquivo é um backup exportado pelo MajuChef e se a internet está funcionando.');
             }
         });
 
@@ -2007,7 +2077,7 @@ Obs: comentário livre"></textarea>
 
         document.getElementById('btn-save-wish').addEventListener('click', async () => {
             const nome = document.getElementById('w-nome').value.trim();
-            if (!nome) { alert('Preencha o nome do restaurante.'); return; }
+            if (!nome) { tell('Falta o nome', 'Escrevam o nome do lugar que querem conhecer.'); return; }
             const data = {
                 nome,
                 motivo: document.getElementById('w-motivo').value.trim()
@@ -2022,18 +2092,21 @@ Obs: comentário livre"></textarea>
                 toast('Salvo na lista');
             } catch (err) {
                 console.error('Erro ao salvar item da lista de desejos:', err);
-                alert('Não foi possível salvar. Confira sua conexão e se a coleção "desejos" está liberada nas regras do Firestore.');
+                tell('Não deu para salvar', 'Confira a internet e tente de novo.');
             }
         });
 
         btnDeleteWish.addEventListener('click', async () => {
-            if (!draftWishId || !confirm('Excluir este item da lista de desejos?')) return;
+            const id = draftWishId;
+            if (!id) return;
+            const nome = document.getElementById('w-nome').value.trim() || 'Este lugar';
+            if (!(await ask({ title: 'Tirar da lista?', message: `${nome} sai da lista Quero visitar.`, ok: 'Tirar', danger: true }))) return;
             try {
-                await commitWrite(deleteDoc(doc(db, "desejos", draftWishId)));
-                window.closeWishlistModal();
+                await commitWrite(deleteDoc(doc(db, "desejos", id)));
+                if (draftWishId === id) window.closeWishlistModal();
             } catch (err) {
                 console.error('Erro ao excluir item da lista de desejos:', err);
-                alert('Não foi possível excluir.');
+                tell('Não deu para excluir', 'Confira a internet e tente de novo.');
             }
         });
 
@@ -2158,9 +2231,11 @@ Obs: comentário livre"></textarea>
             surpriseResult.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
         };
 
+        const avisarListaVazia = () => tell('A lista está vazia', 'Adicionem na aba Quero visitar um lugar que vocês querem conhecer, e a roleta sorteia entre eles.');
+
         const spinWheel = () => {
             if (wheelSpinning) return;
-            if (!wishlist.length) { alert('Sua lista de desejos está vazia. Adicione um lugar que vocês querem experimentar primeiro!'); return; }
+            if (!wishlist.length) { avisarListaVazia(); return; }
 
             // com muitos lugares, cada giro sorteia uma nova amostra de fatias
             if (!wheelItems.length || wishlist.length > WHEEL_MAX) {
@@ -2198,7 +2273,7 @@ Obs: comentário livre"></textarea>
 
         document.getElementById('btn-surprise').addEventListener('click', () => {
             if (!wishlist.length) {
-                alert('Sua lista de desejos está vazia. Adicione um lugar que vocês querem experimentar primeiro!');
+                avisarListaVazia();
                 return;
             }
             wheelToken++;
@@ -2644,10 +2719,13 @@ Obs: comentário livre"></textarea>
         $f('f-endereco').addEventListener('input', updateHereLabel);
 
         // ----- "Estou aqui" -----
-        btnHere.addEventListener('click', () => {
+        btnHere.addEventListener('click', async () => {
             if (!navigator.geolocation) { toast('Este aparelho não informa a localização'); return; }
-            if ($f('f-endereco').value.trim() && !confirm('Trocar o endereço salvo pela localização atual?')) return;
             const id = draftId;   // se a tela mudar até a resposta chegar, ela é ignorada
+            if ($f('f-endereco').value.trim()) {
+                if (!(await ask({ title: 'Trocar o endereço?', message: 'O endereço preenchido vai ser trocado pela localização de agora.', ok: 'Trocar' }))) return;
+                if (draftId !== id || modal.classList.contains('hidden')) return;
+            }
             btnHere.disabled = true;
             $f('here-label').textContent = 'Localizando…';
             navigator.geolocation.getCurrentPosition((pos) => {
@@ -2738,11 +2816,16 @@ Obs: comentário livre"></textarea>
         };
 
         // preset (opcional): { restaurante, tipo, wishId } vindo do "Já fomos!", da roleta ou do histórico
-        window.openAddModal = (preset) => {
+        window.openAddModal = async (preset) => {
             let draft = loadDraft();
             if (draft && preset && fold(draft.restaurante) !== fold(preset.restaurante)) {
-                if (confirm(`Você tem um rascunho de ${draft.restaurante || 'uma visita'}. Descartar e começar outro?`)) draft = null;
+                const descartar = await ask({
+                    title: 'Há um rascunho', ok: 'Começar outro', cancel: 'Continuar rascunho', danger: true,
+                    message: `Vocês começaram a registrar ${draft.restaurante || 'uma visita'}. Descartar e começar outro?`
+                });
+                if (descartar) draft = null;
                 else preset = null;
+                if (!modal.classList.contains('hidden')) return;   // abriu outra coisa enquanto perguntava
             }
             isEditing = false;
             pendingWishId = null;
@@ -2820,9 +2903,15 @@ Obs: comentário livre"></textarea>
         };
 
         // fechar pela pessoa: visita nova vira rascunho; edição com mudanças pede confirmação
-        window.closeModal = () => {
+        window.closeModal = async () => {
             if (saving || modal.classList.contains('hidden')) return;
-            if (isEditing) { if (snapshotForm() !== editSnapshot && !confirm('Descartar as alterações?')) return; }
+            if (isEditing) {
+                if (snapshotForm() !== editSnapshot) {
+                    const id = draftId;
+                    const descartar = await ask({ title: 'Descartar as alterações?', message: 'O que vocês mudaram nesta visita não será salvo.', ok: 'Descartar', cancel: 'Continuar editando', danger: true });
+                    if (!descartar || saving || draftId !== id || modal.classList.contains('hidden')) return;
+                }
+            }
             else saveDraft();
             hideModal();
         };
@@ -2912,13 +3001,13 @@ Obs: comentário livre"></textarea>
                     try { await commitWrite(deleteDoc(doc(db, "desejos", wishId))); }
                     catch (err) { console.error('Erro ao remover da lista de desejos:', err); }
                 }
-                if (!fotosGuardadas) alert('O registro foi salvo, mas as fotos não puderam ser guardadas no aparelho. Adicione de novo quando tiver internet.');
+                if (!fotosGuardadas) tell('Fotos não guardadas', 'A visita foi salva, mas as fotos não puderam ser guardadas no aparelho. Adicionem de novo quando tiver internet.');
                 else if (esperar.length) toast(`Salvo · ${esperar.length > 1 ? 'as fotos sobem' : 'a foto sobe'} quando a internet voltar`);
                 else toast(navigator.onLine ? 'Registro salvo' : 'Salvo no aparelho · envia quando voltar a internet');
                 if (esperar.length) setTimeout(enviarFila, 30000);   // sinal oscilando: tenta de novo daqui a pouco
             } catch (err) {
                 console.error('Erro ao salvar:', err);
-                alert('Não foi possível salvar. Verifique sua conexão, as regras do Firestore e se o envio das fotos funcionou.');
+                tell('Não deu para salvar', 'Confira a internet e tente de novo. O que vocês preencheram continua aqui.');
             } finally {
                 saving = false;
                 btnSaveEntry.disabled = false;
@@ -2934,13 +3023,16 @@ Obs: comentário livre"></textarea>
         }
 
         btnDelete.addEventListener('click', async () => {
-            if (!draftId || !confirm('Excluir este registro?')) return;
+            const id = draftId;
+            if (!id) return;
+            if (!(await ask({ title: 'Excluir esta visita?', message: 'Ela some do app e não dá para desfazer.', ok: 'Excluir', danger: true }))) return;
+            if (draftId !== id) return;
             try {
-                await commitWrite(deleteDoc(doc(db, "avaliacoes", draftId)));
+                await commitWrite(deleteDoc(doc(db, "avaliacoes", id)));
                 hideModal();
             } catch (err) {
                 console.error('Erro ao excluir:', err);
-                alert('Não foi possível excluir.');
+                tell('Não deu para excluir', 'Confira a internet e tente de novo.');
             }
         });
     </script>
