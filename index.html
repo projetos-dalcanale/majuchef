@@ -11,6 +11,8 @@
     <meta name="apple-mobile-web-app-title" content="MajuChef">
     <meta name="theme-color" content="#fdf1f4">
     <meta name="mobile-web-app-capable" content="yes">
+    <!-- AUMENTAR A CADA LIBERAÇÃO: é por este número que o app aberto descobre que há versão nova -->
+    <meta name="majuchef-versao" content="2026.12.07-13">
 
     <!-- Ícone usado ao "Adicionar à Tela de Início" no iPhone, e também como favicon -->
     <link rel="apple-touch-icon" href="icon-180.png">
@@ -958,6 +960,10 @@ Obs: comentário livre"></textarea>
         <span class="undo-txt"></span>
         <button type="button" id="btn-undo" class="undo-btn">Desfazer</button>
     </div>
+    <div id="versao-bar" class="undo-bar hidden" role="status" aria-live="polite">
+        <span class="undo-txt">Versão nova do app</span>
+        <button type="button" id="btn-atualizar" class="undo-btn">Atualizar</button>
+    </div>
 
     <div id="app-dialog" class="dialog-root hidden" data-close="closeAppDialog">
         <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-msg">
@@ -1444,14 +1450,48 @@ Obs: comentário livre"></textarea>
             if (desfazerAtual) clearTimeout(desfazerAtual.timer);
             desfazerAtual = null;
             undoBar.classList.add('hidden');
+            mostrarBarraVersao();
         };
         const mostrarDesfazer = (texto, colecao, id, dados, sucesso) => {
             if (desfazerAtual) clearTimeout(desfazerAtual.timer);
             toastEl.classList.remove('show');
             undoBar.querySelector('.undo-txt').textContent = texto;
             undoBar.classList.remove('hidden');
+            versaoBar.classList.add('hidden');
             desfazerAtual = { colecao, id, dados, sucesso, timer: setTimeout(esconderDesfazer, DESFAZER_MS) };
         };
+        // ===================== AVISO DE VERSÃO NOVA =====================
+        // Ao abrir o app a página já vem da rede, mas o app que fica aberto em segundo plano
+        // não. Ao voltar para ele (no máximo a cada 10 min), compara o número de versão da
+        // página com o do servidor e oferece "Atualizar". Nunca recarrega sozinho.
+        const VERSAO = document.querySelector('meta[name="majuchef-versao"]')?.content || '';
+        const versaoBar = document.getElementById('versao-bar');
+        const VERSAO_INTERVALO = 10 * 60 * 1000;
+        let versaoNova = false, versaoConferida = 0, conferindoVersao = false;
+        function mostrarBarraVersao() {   // function: é chamada pela barra Desfazer, definida antes
+            versaoBar.classList.toggle('hidden', !versaoNova || !undoBar.classList.contains('hidden'));
+        }
+        const conferirVersao = async () => {
+            if (!VERSAO || versaoNova || conferindoVersao || !navigator.onLine || document.visibilityState !== 'visible') return;
+            if (Date.now() - versaoConferida < VERSAO_INTERVALO) return;
+            conferindoVersao = true;
+            versaoConferida = Date.now();
+            try {
+                const resp = await fetch(`./?versao=${Date.now()}`, { cache: 'no-store' });
+                if (!resp.ok) return;
+                const m = (await resp.text()).match(/<meta name="majuchef-versao" content="([^"]+)"/);
+                if (m && m[1] !== VERSAO) { versaoNova = true; mostrarBarraVersao(); }
+            } catch (err) {
+                // sem internet ou servidor fora do ar: tenta de novo na próxima volta ao app
+            } finally {
+                conferindoVersao = false;
+            }
+        };
+        document.getElementById('btn-atualizar').addEventListener('click', () => location.reload());
+        document.addEventListener('visibilitychange', conferirVersao);
+        window.addEventListener('online', conferirVersao);
+        conferirVersao();   // ao abrir: cobre o caso de a página ter vindo da cópia offline
+
         // cópia do documento sem o id (que é o nome do documento, não um campo)
         const copiaDoc = (o) => { const { id, ...resto } = JSON.parse(JSON.stringify(o)); return resto; };
         document.getElementById('btn-undo').addEventListener('click', async () => {
