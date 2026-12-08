@@ -200,7 +200,7 @@ window.closeWishlistModal = () => {
 
 // Liga eventos e faz o que antes rodava solto no carregamento (chamado pelo main.js).
 export function iniciar() {
-    pontoWish = criarPonto({ endereco: 'w-endereco', lat: 'w-lat', lng: 'w-lng', area: document.getElementById('w-ponto') });
+    pontoWish = criarPonto({ endereco: 'w-endereco', lat: 'w-lat', lng: 'w-lng', area: document.getElementById('w-ponto'), reserva: 'w-link' });
     wishlistListEl.addEventListener('click', (e) => {
         if (e.target.closest('.wish-link')) return;   // o link abre sozinho, sem abrir a edição
         const queroBtn = e.target.closest('.wish-quero-btn');

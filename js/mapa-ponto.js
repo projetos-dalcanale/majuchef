@@ -1,6 +1,6 @@
 // "Achar no mapa" nos formulários: procura o endereço, mostra o pino para conferir e deixa arrastar.
 import { estado } from './estado.js';
-import { ATRIBUICAO, TILES, buscarEndereco, carregarLeaflet, coordsDeEndereco, lerPonto, pontoDe } from './geo.js';
+import { ATRIBUICAO, TILES, abrirLinkMaps, buscarEndereco, carregarLeaflet, coordsDeEndereco, lerPonto, linkMapsDe, pontoDe } from './geo.js';
 import { escapeHtml, toast } from './util.js';
 
 // Centro dos lugares que já têm ponto: a busca prefere endereços por ali (mesma cidade)
@@ -10,12 +10,14 @@ const centroDosLugares = () => {
     return { lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng: pts.reduce((s, p) => s + p.lng, 0) / pts.length };
 };
 
-// endereco: campo de texto; lat/lng: ids dos campos ocultos; area: onde desenhar o status e o mapinha
-export const criarPonto = ({ endereco, lat, lng, area }) => {
+// endereco: campo de texto; lat/lng: ids dos campos ocultos; area: onde desenhar o status e o mapinha;
+// reserva (opcional): campo de link usado quando o endereço está vazio e ele é do Google Maps
+export const criarPonto = ({ endereco, lat, lng, area, reserva }) => {
     const $ = (id) => document.getElementById(id);
     let vez = 0;            // invalida buscas antigas (a tela foi reaberta ou mudou)
     let mini = null;        // mapinha do Leaflet, quando aberto
     let achado = '';        // o que a busca achou, para mostrar embaixo do mapinha
+    let ultimoLink = '';    // link já procurado sozinho (colar de novo não repete)
 
     const definir = (p) => {
         $(lat).value = p ? p.lat.toFixed(6) : '';
@@ -52,19 +54,28 @@ export const criarPonto = ({ endereco, lat, lng, area }) => {
         setTimeout(() => mini && mini.invalidateSize(), 60);
     };
     const achar = async () => {
-        const texto = $(endereco).value.trim();
-        if (!texto) { toast('Escrevam o endereço primeiro'); return; }
+        let texto = $(endereco).value.trim();
+        if (!texto && reserva) texto = linkMapsDe($(reserva).value) || '';
+        if (!texto) { toast('Escrevam o endereço ou colem o link do Google Maps'); return; }
         const direto = coordsDeEndereco(texto);
         if (direto) { definir(direto); desenhar(true); return; }
         if (!navigator.onLine) { toast('Sem internet para procurar o endereço agora'); return; }
         const minha = ++vez;
         const botao = area.querySelector('.ponto-achar');
         if (botao) { botao.disabled = true; botao.innerHTML = '<i class="fas fa-magnifying-glass"></i>Procurando…'; }
+        const link = linkMapsDe(texto);
         let r;
-        try { r = await buscarEndereco(texto, centroDosLugares()); }
-        catch (err) { console.warn('Busca de endereço:', err); r = undefined; }
+        try {
+            if (link) {
+                // link do Google Maps: a função da Vercel diz onde fica (ou o nome e endereço, que procuramos)
+                const l = await abrirLinkMaps(link);
+                if (l && l.lat !== undefined) r = { lat: l.lat, lng: l.lng, nome: l.texto || 'Lugar do link' };
+                else r = l && minha === vez ? await buscarEndereco(l.texto, centroDosLugares()) : null;
+            } else r = await buscarEndereco(texto, centroDosLugares());
+        } catch (err) { console.warn('Busca de endereço:', err); r = undefined; }
         if (minha !== vez) return;
         if (r === undefined) { toast('Não deu para procurar agora. Confiram a internet.'); desenhar(false); return; }
+        if (!r && link) { toast('Não consegui achar o lugar desse link. Tentem digitar o endereço.'); desenhar(false); return; }
         if (!r) { toast('Não achei esse endereço. Tentem com número e cidade.'); desenhar(false); return; }
         definir(r);
         achado = r.nome;
@@ -76,13 +87,17 @@ export const criarPonto = ({ endereco, lat, lng, area }) => {
         else if (e.target.closest('.ponto-ajustar')) desenhar(true);
         else if (e.target.closest('.ponto-tirar')) { vez++; definir(null); desenhar(false); }
     });
-    // Mudar o texto não mexe no ponto; apagar tira. Link com coordenadas já vira ponto.
+    // Mudar o texto não mexe no ponto; apagar tira. Link com coordenadas já vira ponto;
+    // link do Google Maps sem coordenadas (o curto) é procurado sozinho, uma vez.
     $(endereco).addEventListener('input', () => {
         const v = $(endereco).value.trim();
         const direto = coordsDeEndereco(v);
+        const link = linkMapsDe(v);
+        if (!link) ultimoLink = '';      // tirou o link: colar de novo volta a procurar
         if (!v && lerPonto(lat, lng)) { vez++; definir(null); desenhar(false); }
         else if (direto) { definir(direto); desenhar(false); }
+        else if (link && link !== ultimoLink && navigator.onLine) { ultimoLink = link; achar(); }
     });
 
-    return { atualizar: () => { vez++; desenhar(false); } };
+    return { atualizar: () => { vez++; ultimoLink = ''; desenhar(false); } };
 };

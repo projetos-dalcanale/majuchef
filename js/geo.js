@@ -29,15 +29,32 @@ export const carregarLeaflet = () => {
 
 const valido = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 
-// Coordenadas escritas no próprio link: "Estou aqui" (maps?q=lat,lng) ou link longo do Maps (@lat,lng).
+// Coordenadas escritas no próprio link: "Estou aqui" (maps?q=lat,lng) ou link longo do Maps.
+// No link longo, "!3d…!4d…" é o próprio lugar e "@lat,lng" é só o centro da tela.
 // Link curto (maps.app.goo.gl) e endereço em texto não dizem onde fica: devolvem null.
 export const coordsDeEndereco = (s) => {
     const q = coordsDoLink(s);
     if (q && valido(q.lat, q.lng)) return q;
-    const m = /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s || '');
+    const m = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(s || '') || /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s || '');
     if (!m || !/google\.[a-z.]+\/maps/i.test(s)) return null;
     const p = { lat: Number(m[1]), lng: Number(m[2]) };
     return valido(p.lat, p.lng) ? p : null;
+};
+
+// Link do Google Maps (curto ou longo) dentro de um texto colado; null se não tiver
+const RE_LINK_MAPS = /https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(?:www\.)?google\.com(?:\.br)?\/maps|maps\.google\.com(?:\.br)?\/)[^\s<>"]*/i;
+export const linkMapsDe = (s) => (RE_LINK_MAPS.exec(s || '') || [null])[0];
+
+// Pergunta à função da Vercel (api/link-maps.js) onde fica o lugar do link.
+// Devolve { lat, lng, texto }, { texto } (sem coordenadas) ou null (não achou); lança erro sem rede.
+export const abrirLinkMaps = async (link) => {
+    const res = await fetch('/api/link-maps?url=' + encodeURIComponent(link), { signal: AbortSignal.timeout(12000) });
+    if (res.status === 400 || res.status === 404) return null;
+    if (!res.ok) throw new Error('Função do link falhou: ' + res.status);
+    const r = await res.json();
+    const texto = typeof r.texto === 'string' ? r.texto : '';
+    if (valido(r.lat, r.lng)) return { lat: r.lat, lng: r.lng, texto };
+    return texto ? { texto } : null;
 };
 
 // Onde fica o lugar. Com o campo "lat" gravado vale ele (null = tirado do mapa);
@@ -67,20 +84,24 @@ export const fmtDistancia = (km) => {
     return `${Math.round(km)} km`;
 };
 
-// Procura um endereço no OpenStreetMap (Nominatim), só no Brasil, com preferência para perto de "perto".
+// Uma pergunta ao OpenStreetMap (Nominatim); null se não achou, erro se não deu para perguntar
+const perguntarNominatim = async (url) => {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error('Busca de endereço falhou: ' + res.status);
+    const r = (await res.json())[0];
+    const p = r && { lat: Number(r.lat), lng: Number(r.lon), nome: r.display_name || '' };
+    return p && valido(p.lat, p.lng) ? p : null;
+};
+const caixa = (p, d) => `&viewbox=${p.lng - d},${p.lat + d},${p.lng + d},${p.lat - d}`;
+
+// Procura um endereço, só no Brasil. Com "perto" (onde ficam os lugares de vocês), procura primeiro
+// só ali (~15 km: endereço sem cidade não cai em outra cidade); se não achar, procura mais longe.
 // Devolve { lat, lng, nome } ou null se não achou; lança erro se não deu para perguntar.
 export const buscarEndereco = async (texto, perto) => {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 8000);
-    try {
-        let url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&q=${encodeURIComponent(texto)}`;
-        if (perto) url += `&viewbox=${perto.lng - 0.3},${perto.lat + 0.3},${perto.lng + 0.3},${perto.lat - 0.3}`;
-        const res = await fetch(url, { signal: ctrl.signal });
-        if (!res.ok) throw new Error('Busca de endereço falhou: ' + res.status);
-        const r = (await res.json())[0];
-        const p = r && { lat: Number(r.lat), lng: Number(r.lon), nome: r.display_name || '' };
-        return p && valido(p.lat, p.lng) ? p : null;
-    } finally {
-        clearTimeout(timer);
+    const base = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&q=${encodeURIComponent(texto)}`;
+    if (perto) {
+        const aqui = await perguntarNominatim(base + caixa(perto, 0.15) + '&bounded=1');
+        if (aqui) return aqui;
     }
+    return perguntarNominatim(base + (perto ? caixa(perto, 0.3) : ''));
 };
