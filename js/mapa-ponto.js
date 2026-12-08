@@ -1,6 +1,6 @@
 // "Achar no mapa" nos formulários: procura o endereço, mostra o pino para conferir e deixa arrastar.
 import { estado } from './estado.js';
-import { ATRIBUICAO, TILES, abrirLinkMaps, buscarEndereco, carregarLeaflet, coordsDeEndereco, lerPonto, linkMapsDe, pontoDe } from './geo.js';
+import { ATRIBUICAO, TILES, abrirLinkMaps, buscarEndereco, buscarEnderecoGoogle, carregarLeaflet, coordsDeEndereco, enderecoDoGoogle, lerPonto, linkMapsDe, pontoDe } from './geo.js';
 import { escapeHtml, toast } from './util.js';
 
 // Centro dos lugares que já têm ponto: a busca prefere endereços por ali (mesma cidade)
@@ -8,6 +8,12 @@ const centroDosLugares = () => {
     const pts = [...estado.entries, ...estado.wishlist].map(pontoDe).filter(Boolean);
     if (!pts.length) return null;
     return { lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng: pts.reduce((s, p) => s + p.lng, 0) / pts.length };
+};
+
+// Endereço escrito do jeito do Google (copiado do Maps ou trazido pelo link) tem busca própria
+const procurar = (texto, perto) => {
+    const e = enderecoDoGoogle(texto);
+    return e ? buscarEnderecoGoogle(e, perto) : buscarEndereco(texto, perto);
 };
 
 // endereco: campo de texto; lat/lng: ids dos campos ocultos; area: onde desenhar o status e o mapinha;
@@ -70,8 +76,11 @@ export const criarPonto = ({ endereco, lat, lng, area, reserva }) => {
                 // link do Google Maps: a função da Vercel diz onde fica (ou o nome e endereço, que procuramos)
                 const l = await abrirLinkMaps(link);
                 if (l && l.lat !== undefined) r = { lat: l.lat, lng: l.lng, nome: l.texto || 'Lugar do link' };
-                else r = l && minha === vez ? await buscarEndereco(l.texto, centroDosLugares()) : null;
-            } else r = await buscarEndereco(texto, centroDosLugares());
+                else if (l && minha === vez) {
+                    const achou = await procurar(l.texto, centroDosLugares());
+                    r = achou && { ...achou, nome: l.texto };     // mostra o nome do restaurante, não o da rua
+                } else r = null;
+            } else r = await procurar(texto, centroDosLugares());
         } catch (err) { console.warn('Busca de endereço:', err); r = undefined; }
         if (minha !== vez) return;
         if (r === undefined) { toast('Não deu para procurar agora. Confiram a internet.'); desenhar(false); return; }

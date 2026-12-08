@@ -105,3 +105,44 @@ export const buscarEndereco = async (texto, perto) => {
     }
     return perguntarNominatim(base + (perto ? caixa(perto, 0.3) : ''));
 };
+
+// ---- Endereço do jeito que o Google escreve ("Dona Nice - Av. Gov. Fernando Costa, 199 - Ponta da Praia, Santos - SP, 11030-180").
+// O link do iPhone traz só isso, sem coordenadas, e o OpenStreetMap não acha com o nome na frente e com abreviações.
+const TIPOS = { 'r.': 'Rua', 'av.': 'Avenida', 'al.': 'Alameda', 'pç.': 'Praça', 'pça.': 'Praça', 'tv.': 'Travessa', 'rod.': 'Rodovia', 'estr.': 'Estrada', 'lgo.': 'Largo' };
+const TITULOS = {
+    'dr.': 'Doutor', 'dra.': 'Doutora', 'gov.': 'Governador', 'cel.': 'Coronel', 'prof.': 'Professor', 'profa.': 'Professora',
+    'eng.': 'Engenheiro', 'gen.': 'General', 'mal.': 'Marechal', 'alm.': 'Almirante', 'pres.': 'Presidente', 'des.': 'Desembargador',
+    'sen.': 'Senador', 'dep.': 'Deputado', 'min.': 'Ministro', 'pe.': 'Padre', 'sto.': 'Santo', 'sta.': 'Santa', 'cap.': 'Capitão',
+    'ten.': 'Tenente', 'brig.': 'Brigadeiro', 'com.': 'Comendador', 'cons.': 'Conselheiro', 'visc.': 'Visconde', 'maj.': 'Major', 'bar.': 'Barão'
+};
+const RUA_NUMERO = /^(.+?),\s*(\d+[A-Za-z]?|s\/n)$/i;
+
+// Separa { nome, rua (por extenso), tipo, numero, cidade, cep }; null se o texto não está nesse formato
+export const enderecoDoGoogle = (texto) => {
+    const partes = String(texto || '').split(' - ').map((s) => s.trim()).filter(Boolean);
+    const i = partes.findIndex((p) => RUA_NUMERO.test(p));
+    if (i < 0 || partes.length < 2) return null;
+    const [, bruta, numero] = RUA_NUMERO.exec(partes[i]);
+    const rua = bruta.split(/\s+/).map((w, k) => (k === 0 && TIPOS[w.toLowerCase()]) || TITULOS[w.toLowerCase()] || w).join(' ');
+    const tipo = Object.values(TIPOS).find((t) => rua.startsWith(t + ' ')) || '';
+    const iUf = partes.findIndex((p, k) => k > i && /^[A-Z]{2}(,|$)/.test(p));
+    const cidade = ((iUf > 0 ? partes[iUf - 1] : partes[i + 1]) || '').split(',').pop().trim();
+    const cep = (/\b\d{5}-?\d{3}\b/.exec(texto) || [''])[0];
+    return { nome: partes.slice(0, i).join(' - '), rua, tipo, numero: /s\/n/i.test(numero) ? '' : numero, cidade, cep };
+};
+
+// Tenta, nesta ordem e com 1 s entre as perguntas (regra do OpenStreetMap): o endereço por extenso;
+// a rua sem o tipo (o mapa às vezes chama de "Rua" o que o Google chama de "Avenida"); o CEP.
+export const buscarEnderecoGoogle = async (e, perto) => {
+    const base = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR' + (perto ? caixa(perto, 0.3) : '');
+    const tentativas = [[e.rua, e.numero, e.cidade].filter(Boolean).join(', ')];
+    if (e.tipo) tentativas.push([e.rua.slice(e.tipo.length + 1), e.numero, e.cidade].filter(Boolean).join(' '));
+    const urls = tentativas.map((q) => base + '&q=' + encodeURIComponent(q));
+    if (e.cep) urls.push(base + '&postalcode=' + encodeURIComponent(e.cep));
+    for (let k = 0; k < urls.length; k++) {
+        if (k) await new Promise((ok) => setTimeout(ok, 1100));
+        const r = await perguntarNominatim(urls[k]);
+        if (r) return r;
+    }
+    return null;
+};
