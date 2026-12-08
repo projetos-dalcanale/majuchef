@@ -1,4 +1,5 @@
 // Sem internet: barra de aviso, gravação que não espera o servidor e fila de fotos no IndexedDB.
+import { renderWishlist } from './desejos.js';
 import { desfazerAtual } from './desfazer.js';
 import { estado } from './estado.js';
 import { arrayUnion, db, doc, updateDoc } from './firebase.js';
@@ -19,7 +20,7 @@ export const commitWrite = (promise) => {
 
 // ===================== FOTOS ESPERANDO INTERNET =====================
 // Sem internet (ou se o envio falhar), a foto já reduzida fica guardada no aparelho
-// e sobe sozinha quando a conexão voltar; aí entra na lista de fotos do registro.
+// e sobe sozinha quando a conexão voltar; aí entra nas fotos da visita ou do desejo.
 export const FILA = 'fotos-pendentes';
 export let filaDb = null;
 export const abrirFila = () => filaDb || (filaDb = new Promise((res, rej) => {
@@ -38,7 +39,7 @@ export const naFila = async (modo, fn) => {
         tx.onabort = () => rej(tx.error);
     });
 };
-export let fotosEsperando = new Map();   // id do registro -> quantas fotos esperam internet
+export let fotosEsperando = new Map();   // id da visita ou do desejo -> quantas fotos esperam internet
 export const contarFila = async () => {
     try {
         const todas = await naFila('readonly', st => st.getAll());
@@ -47,10 +48,22 @@ export const contarFila = async () => {
     } catch (err) { console.warn('Fila de fotos indisponível:', err); }
 };
 // guarda como bytes (o Safari antigo não guarda Blob direito)
-export const guardarNaFila = async (entryId, blobs) => {
-    const itens = await Promise.all(blobs.map(async b => ({ entryId, tipo: b.type || 'image/jpeg', dados: await b.arrayBuffer() })));
+export const guardarNaFila = async (entryId, blobs, colecao = 'avaliacoes') => {
+    const itens = await Promise.all(blobs.map(async b => ({ entryId, colecao, tipo: b.type || 'image/jpeg', dados: await b.arrayBuffer() })));
     await naFila('readwrite', st => { itens.forEach(i => st.add(i)); });
 };
+const doDono = async (entryId) => (await naFila('readonly', st => st.getAll())).filter(f => f.entryId === entryId);
+// foto que ainda espera internet, para mostrar na tela de edição
+export const fotoNaFila = async (entryId) => {
+    const f = (await doDono(entryId)).pop();
+    return f ? new Blob([f.dados], { type: f.tipo }) : null;
+};
+// trocou ou removeu a foto: a que esperava não pode subir depois
+export const descartarDaFila = async (entryId) => {
+    const itens = await doDono(entryId);
+    await naFila('readwrite', st => { itens.forEach(f => st.delete(f.key)); });
+};
+const aindaNaFila = async (key) => !!(await naFila('readonly', st => st.get(key)));
 export let enviandoFila = false;
 export const enviarFila = async () => {
     if (enviandoFila || !navigator.onLine || !estado.currentUser) return;
@@ -60,13 +73,17 @@ export const enviarFila = async () => {
         const todas = await naFila('readonly', st => st.getAll());
         for (const f of todas) {
             if (!navigator.onLine || !estado.currentUser) break;
-            // visita acabou de ser excluída e ainda pode voltar: a foto espera na fila
-            if (desfazerAtual && desfazerAtual.colecao === 'avaliacoes' && desfazerAtual.id === f.entryId) continue;
+            const colecao = f.colecao || 'avaliacoes';   // item antigo da fila é sempre de visita
+            // acabou de ser excluído e ainda pode voltar: a foto espera na fila
+            if (desfazerAtual && desfazerAtual.colecao === colecao && desfazerAtual.id === f.entryId) continue;
+            if (!await aindaNaFila(f.key)) continue;
             let url;
             try { url = await uploadPhotoToCloudinary(new Blob([f.dados], { type: f.tipo })); }
             catch (err) { console.warn('Envio da foto adiado:', err); break; }
+            if (!await aindaNaFila(f.key)) continue;   // trocada ou removida enquanto subia
             try {
-                await updateDoc(doc(db, 'avaliacoes', f.entryId), { fotos: arrayUnion(url) });
+                // o desejo tem uma foto só; a visita junta várias
+                await updateDoc(doc(db, colecao, f.entryId), { fotos: colecao === 'desejos' ? [url] : arrayUnion(url) });
                 enviadas++;
             } catch (err) {
                 // registro excluído nesse meio-tempo: a foto não tem mais onde ficar
@@ -81,6 +98,7 @@ export const enviarFila = async () => {
     }
     await contarFila();
     refreshProfile();
+    if (estado.currentTab === 'desejos') renderWishlist();
     if (enviadas) toast(enviadas === 1 ? 'Foto enviada' : `${enviadas} fotos enviadas`);
 };
 

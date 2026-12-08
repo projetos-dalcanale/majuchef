@@ -1,5 +1,5 @@
 // "Não sei onde comer": roleta com a lista de desejos.
-import { goVisitWishlistItem } from './desejos.js';
+import { goVisitWishlistItem, querMuito } from './desejos.js';
 import { tell } from './dialogo.js';
 import { estado } from './estado.js';
 import { TIPOS_COMIDA, escapeHtml } from './util.js';
@@ -24,7 +24,9 @@ export let wheelSpinning = false;
 export let wheelToken = 0;          // invalida giros antigos (ex.: fechou o modal no meio do giro)
 export let surpriseTipo = '';       // '' = todos os tipos
 export const surpriseTiposEl = document.getElementById('surprise-tipos');
-export const wheelPool = () => estado.wishlist.filter(w => !surpriseTipo || w.tipo === surpriseTipo);
+export let soQuero = false;         // só os lugares que alguém marcou "Quero muito"
+export const surpriseQueroEl = document.getElementById('surprise-quero');
+export const wheelPool = () => estado.wishlist.filter(w => (!soQuero || querMuito(w)) && (!surpriseTipo || w.tipo === surpriseTipo));
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -168,11 +170,17 @@ export const spinWheel = () => {
     }, duration + 120);
 };
 
-// Monta a roda com os lugares do tipo escolhido (ou todos)
+// Monta a roda com os lugares dos filtros escolhidos (ou todos)
 export const prepararRoleta = () => {
     wheelToken++;
     setSpinning(false);
-    const tipos = TIPOS_COMIDA.filter(t => estado.wishlist.some(w => w.tipo === t));
+    const temMarca = estado.wishlist.some(querMuito);
+    if (!temMarca) soQuero = false;
+    surpriseQueroEl.innerHTML = temMarca
+        ? `<button type="button" class="chip ${soQuero ? 'is-active' : ''}" aria-pressed="${soQuero}"><i class="fas fa-fire"></i>Só os que queremos muito</button>` : '';
+    surpriseQueroEl.classList.toggle('hidden', !temMarca);
+    const base = soQuero ? estado.wishlist.filter(querMuito) : estado.wishlist;
+    const tipos = TIPOS_COMIDA.filter(t => base.some(w => w.tipo === t));
     if (surpriseTipo && !tipos.includes(surpriseTipo)) surpriseTipo = '';
     surpriseTiposEl.innerHTML = tipos.length ? ['', ...tipos].map(t =>
         `<button type="button" class="chip ${surpriseTipo === t ? 'is-active' : ''}" data-tipo="${escapeHtml(t)}" aria-pressed="${surpriseTipo === t}">${t ? escapeHtml(t) : 'Todos'}</button>`).join('') : '';
@@ -186,10 +194,12 @@ export const prepararRoleta = () => {
     surpriseAgainBtn.innerHTML = '<i class="fas fa-rotate"></i>Girar a roleta';
     confettiEl.innerHTML = '';
     const n = wheelPool().length;
-    const quais = surpriseTipo ? `${n} ${n === 1 ? 'lugar' : 'lugares'} de ${surpriseTipo.toLowerCase()}` : `${n} lugares da lista`;
+    const lugares = `${n} ${n === 1 ? 'lugar' : 'lugares'}`;
+    const quais = (surpriseTipo ? `${lugares} de ${surpriseTipo.toLowerCase()}` : soQuero ? lugares : `${lugares} da lista`)
+        + (soQuero ? ' que vocês querem muito' : '');
     wheelHint.textContent = n > WHEEL_MAX
         ? `Toque em girar · sorteando entre ${WHEEL_MAX} de ${quais}`
-        : surpriseTipo ? `Toque em girar · ${quais}` : 'Toque em girar e deixe a sorte decidir';
+        : surpriseTipo || soQuero ? `Toque em girar · ${quais}` : 'Toque em girar e deixe a sorte decidir';
 };
 
 window.closeSurpriseModal = () => {
@@ -207,6 +217,7 @@ export function iniciar() {
             return;
         }
         surpriseTipo = '';
+        soQuero = false;
         prepararRoleta();
         surpriseModal.classList.remove('hidden');
         surpriseModal.classList.add('flex');
@@ -215,6 +226,11 @@ export function iniciar() {
         const b = e.target.closest('button[data-tipo]');
         if (!b || wheelSpinning) return;
         surpriseTipo = b.dataset.tipo;
+        prepararRoleta();
+    });
+    surpriseQueroEl.addEventListener('click', (e) => {
+        if (!e.target.closest('button') || wheelSpinning) return;
+        soQuero = !soQuero;
         prepararRoleta();
     });
     wheelSpinBtn.addEventListener('click', spinWheel);

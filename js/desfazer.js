@@ -36,7 +36,7 @@ export function iniciar() {
         try {
             await commitWrite(setDoc(doc(db, d.colecao, d.id), d.dados));
             toast(d.sucesso);
-            if (d.colecao === 'avaliacoes') enviarFila();
+            enviarFila();   // fotos que esperavam o Desfazer
         } catch (err) {
             console.error('Erro ao desfazer:', err);
             tell('Não deu para desfazer', 'Confira a internet e tente de novo.');

@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#fdf1f4">
     <meta name="mobile-web-app-capable" content="yes">
     <!-- AUMENTAR A CADA LIBERAÇÃO: é por este número que o app aberto descobre que há versão nova -->
-    <meta name="majuchef-versao" content="2026.12.08-18">
+    <meta name="majuchef-versao" content="2026.12.08-19">
 
     <!-- Ícone usado ao "Adicionar à Tela de Início" no iPhone, e também como favicon -->
     <link rel="apple-touch-icon" href="icon-180.png">
@@ -314,6 +314,13 @@ Obs: comentário livre"></textarea>
                     <label class="label" for="w-motivo">Por que quer ir?</label>
                     <textarea id="w-motivo" rows="3" class="input" placeholder="Viram no Instagram, alguém recomendou..."></textarea>
                 </div>
+                <div class="field">
+                    <span class="label">Foto</span>
+                    <div class="photo-row">
+                        <div id="w-foto-preview"></div>
+                        <label class="photo-add" aria-label="Escolher foto"><i class="fas fa-camera"></i><input type="file" id="w-foto-input" accept="image/*" class="hidden"></label>
+                    </div>
+                </div>
                 <button id="btn-delete-wish" type="button" class="btn btn-danger btn-block hidden" style="margin-top:22px"><i class="fas fa-trash"></i>Excluir da lista</button>
             </div>
             <div class="sheet-foot">
@@ -410,6 +417,7 @@ Obs: comentário livre"></textarea>
                 <button type="button" class="icon-btn" onclick="closeSurpriseModal()" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="sheet-body">
+                <div id="surprise-quero" class="chips-row hidden"></div>
                 <div id="surprise-tipos" class="chips-row hidden" role="group" aria-label="Sortear só um tipo"></div>
                 <div class="wheel-stage">
                     <div class="wheel-pointer"></div>
