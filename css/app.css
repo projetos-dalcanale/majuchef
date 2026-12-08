@@ -527,7 +527,6 @@ main { padding: 8px 20px 0; }
 :root.dark .undo-btn { color: #be123c; }   /* no escuro a barra é clara */
 @keyframes undo-in { from { opacity: 0; transform: translate(-50%, 10px); } }
 @media (prefers-reduced-motion: reduce) { .undo-bar { animation: none; } }
-/* lembrete de backup */
 
 /* ===================== FOTOS (capa, carregamento suave) ===================== */
 .lazy-img { opacity: 0; transition: opacity .35s ease; }
