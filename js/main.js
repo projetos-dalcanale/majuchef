@@ -1,4 +1,5 @@
 // Ponto de entrada: liga as áreas na ordem do app e registra o service worker.
+import { iniciar as iniciarErros } from './erros.js';
 import { iniciar as iniciarOffline } from './offline.js';
 import { iniciar as iniciarDialogo } from './dialogo.js';
 import { iniciar as iniciarVersao } from './versao.js';
@@ -28,6 +29,7 @@ import './notas.js';
 import './valor-local.js';
 import './elementos.js';
 
+iniciarErros();   // primeiro: a partir daqui, erros são guardados
 iniciarOffline();
 iniciarDialogo();
 iniciarVersao();

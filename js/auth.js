@@ -2,6 +2,7 @@
 import { avisoBackupEl } from './backup.js';
 import { loadWishlist } from './desejos.js';
 import { esconderDesfazer } from './desfazer.js';
+import { aoEntrar as errosAoEntrar, aoSair as errosAoSair } from './erros.js';
 import { appDiv, cardsList, emptyState, filterChipsEl, greetingText, loginScreen, notaFilterChipsEl, pageTitle, permissionError, searchInput, sortRow, sortSelect, tabDesejos, tabVisitados, wishlistEmptyState, wishlistListEl, wishlistPermissionError } from './elementos.js';
 import { estado, justFavorited, seenCardIds } from './estado.js';
 import { auth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from './firebase.js';
@@ -20,8 +21,10 @@ export function iniciar() {
             updateGreeting(user.email);
             loadEntries();
             loadWishlist();
+            errosAoEntrar();
         } else {
             estado.currentUser = null;
+            errosAoSair();
             if (estado.unsubscribeSnapshot) { estado.unsubscribeSnapshot(); estado.unsubscribeSnapshot = null; }
             if (estado.unsubscribeWishlistSnapshot) { estado.unsubscribeWishlistSnapshot(); estado.unsubscribeWishlistSnapshot = null; }
             // SEGURANÇA: limpa os dados e o estado da sessão anterior ao deslogar,

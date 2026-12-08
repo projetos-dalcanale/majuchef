@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#fdf1f4">
     <meta name="mobile-web-app-capable" content="yes">
     <!-- AUMENTAR A CADA LIBERAÇÃO: é por este número que o app aberto descobre que há versão nova -->
-    <meta name="majuchef-versao" content="2026.12.08-16">
+    <meta name="majuchef-versao" content="2026.12.08-17">
 
     <!-- Ícone usado ao "Adicionar à Tela de Início" no iPhone, e também como favicon -->
     <link rel="apple-touch-icon" href="icon-180.png">
@@ -148,6 +148,7 @@
                     <button id="btn-export" class="menu-item"><span class="menu-ico"><i class="fas fa-download"></i></span>Exportar backup</button>
                     <button id="btn-import" class="menu-item"><span class="menu-ico"><i class="fas fa-upload"></i></span>Importar backup</button>
                     <button id="btn-theme-toggle" class="menu-item" data-keep-open><span class="menu-ico"><i id="theme-toggle-icon" class="fas fa-moon"></i></span><span id="theme-toggle-label">Modo escuro</span></button>
+                    <button id="btn-erros" class="menu-item hidden"><span class="menu-ico"><i class="fas fa-bug"></i></span>Erros<span id="erros-novos" class="menu-novos hidden"></span></button>
                     <button id="btn-logout" class="menu-item danger"><span class="menu-ico"><i class="fas fa-arrow-right-from-bracket"></i></span>Sair</button>
                 </div>
             </div>
@@ -353,6 +354,21 @@ Obs: comentário livre"></textarea>
                 <button type="button" class="chip" data-album="lugar" aria-pressed="false">Por lugar</button>
             </div>
             <div id="album-body" class="sheet-body"></div>
+        </div>
+    </div>
+
+    <!-- ERROS (só o Matheus vê o item no menu) -->
+    <div id="erros-modal" class="sheet-root hidden" data-close="closeErrosModal">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="erros-title">
+            <div class="sheet-grabber"></div>
+            <div class="sheet-head">
+                <h2 id="erros-title" class="sheet-title">Erros</h2>
+                <button type="button" class="icon-btn" onclick="closeErrosModal()" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div id="erros-body" class="sheet-body"></div>
+            <div class="sheet-foot">
+                <button type="button" id="btn-erros-apagar" class="btn btn-danger"><i class="fas fa-trash"></i>Apagar todos</button>
+            </div>
         </div>
     </div>
 
