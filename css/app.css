@@ -6,9 +6,11 @@
     --fill-2: #efd9df;
     --line: rgba(120, 72, 80, .12);
     --text: #292524;
-    --muted: #78706b;
-    --faint: #a8a09b;
+    /* cinzas com contraste 4,5:1 até sobre o fundo dos campos (--fill) */
+    --muted: #6b635e;
+    --faint: #716964;
     --accent: #e11d48;
+    --accent-btn: #e11d48;  /* fundo dos botões com texto branco (4,7:1) */
     --accent-ink: #be123c;
     --rose-soft: #ffe4ea;
     --amber: #d97706;
@@ -30,8 +32,9 @@
     --line: rgba(255, 255, 255, .09);
     --text: #f5f5f4;
     --muted: #a8a29e;
-    --faint: #78716c;
+    --faint: #a09a95;
     --accent: #fb4f6f;
+    --accent-btn: #e11d48;  /* o rosa claro do escuro com texto branco dava só 3,3:1 */
     --accent-ink: #fda4b4;
     --rose-soft: rgba(251, 79, 111, .15);
     --amber: #fbbf24;
@@ -226,7 +229,7 @@ details.more .paste { margin-top: 16px; }
 }
 .btn:active { transform: scale(.98); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary { background: var(--accent-btn); color: #fff; }
 .btn-soft { background: var(--rose-soft); color: var(--accent-ink); }
 .btn-ghost { background: var(--fill); color: var(--text); }
 .btn-danger { background: var(--bad-soft); color: var(--bad); }
@@ -274,7 +277,7 @@ details.more .paste { margin-top: 16px; }
     background: var(--surface); border: 1px solid var(--line); color: var(--muted); transition: background .15s, color .15s;
 }
 .chip.is-active { background: var(--text); color: var(--bg); border-color: transparent; }
-.chip.fav.is-active { background: var(--accent); color: #fff; }
+.chip.fav.is-active { background: var(--accent-btn); color: #fff; }
 .chip.tone-bad, .chip.tone-mid, .chip.tone-good { color: var(--t-fg); }
 .chip.tone-bad::before, .chip.tone-mid::before, .chip.tone-good::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--t-fg); }
 .chip.tone-bad.is-active, .chip.tone-mid.is-active, .chip.tone-good.is-active { background: var(--t-fg); color: var(--surface); }
@@ -327,7 +330,7 @@ main { padding: 8px 20px 0; }
 .wish-actions { display: flex; gap: 8px; margin-top: 12px; }
 .wish-actions .btn { flex: 1; padding: 0 10px; }
 .wish-quero-btn { background: var(--fill); color: var(--text); }
-.wish-quero-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.wish-quero-btn[aria-pressed="true"] { background: var(--accent-btn); color: #fff; }
 .wish-quero, .wish-espera { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 12.5px; font-weight: 700; color: var(--accent-ink); }
 .wish-espera { color: var(--muted); font-weight: 600; }
 #w-foto-preview { display: contents; }
@@ -342,7 +345,8 @@ main { padding: 8px 20px 0; }
 .empty h3 { font-family: var(--font-display); font-size: 21px; color: var(--text); margin-bottom: 6px; }
 .empty p { max-width: 280px; margin: 0 auto; }
 .notice { background: var(--amber-soft); color: var(--amber); padding: 14px 16px; border-radius: 16px; font-size: 13px; font-weight: 500; }
-.no-results { text-align: center; padding: 40px 16px; color: var(--faint); font-size: 14px; }
+.no-results { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 14px; }
+.no-results .btn { margin-top: 14px; }
 
 /* ===================== BARRA DE ABAS ===================== */
 .tabbar {
@@ -358,7 +362,7 @@ main { padding: 8px 20px 0; }
 .tab.active { color: var(--accent); }
 .fab {
     justify-self: center; width: 58px; height: 58px; border-radius: 50%; margin-top: -26px;
-    background: var(--accent); color: #fff; font-size: 22px; display: grid; place-items: center;
+    background: var(--accent-btn); color: #fff; font-size: 22px; display: grid; place-items: center;
     border: 4px solid var(--bg); box-shadow: 0 10px 22px -8px var(--accent); transition: transform .12s;
 }
 .fab:active { transform: scale(.93); }

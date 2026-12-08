@@ -79,6 +79,26 @@ export const syncSortLabel = () => { sortLabel.textContent = sortSelect.options[
 export const updateFavoritosToggleUI = () => {
     btnToggleFavoritos.classList.toggle('is-active', estado.filterFavoritos);
 };
+// ===================== BUSCA SEM RESULTADO =====================
+const temFiltro = () => !!(estado.filterTipo || estado.filterNota || estado.filterFavoritos);
+// Aviso com um botão que desfaz o que escondeu tudo (a busca, os filtros ou os dois)
+export const semResultado = (busca, filtros) => {
+    const rotulo = busca && filtros ? 'Limpar busca e filtros' : busca ? 'Limpar busca' : 'Limpar filtros';
+    return `<div class="no-results"><p>Nenhum lugar encontrado.</p>
+        <button type="button" class="btn btn-soft btn-sm limpar-busca">${rotulo}</button></div>`;
+};
+const limparBusca = () => {
+    searchInput.value = '';
+    estado.searchTerm = '';
+    if (estado.currentTab === 'visitados') {
+        estado.filterTipo = '';
+        estado.filterNota = '';
+        estado.filterFavoritos = false;
+        updateFavoritosToggleUI();
+        renderCards();
+    } else renderWishlist();
+};
+
 // ===================== ABAS: VISITADOS / QUERO VISITAR =====================
 export const setActiveTab = (tab) => {
     estado.currentTab = tab;
@@ -88,6 +108,8 @@ export const setActiveTab = (tab) => {
     tabVisitados.setAttribute('aria-current', isVisitados ? 'page' : 'false');
     tabDesejos.setAttribute('aria-current', isVisitados ? 'false' : 'page');
     pageTitle.textContent = isVisitados ? 'Visitados' : 'Quero visitar';
+    // os desejos não têm pratos nem tags: a busca procura no nome, no tipo e no motivo
+    searchInput.placeholder = isVisitados ? 'Buscar restaurante, prato ou tag' : 'Buscar restaurante, tipo ou motivo';
 
     sortRow.classList.toggle('hidden', !isVisitados);
     cardsList.classList.toggle('hidden', !isVisitados);
@@ -211,7 +233,7 @@ export const renderCards = () => {
     emptyState.classList.toggle('hidden', estado.entries.length > 0);
 
     if (estado.entries.length > 0 && filtered.length === 0) {
-        cardsList.innerHTML = '<div class="no-results">Nenhum restaurante encontrado com esse filtro.</div>';
+        cardsList.innerHTML = semResultado(!!estado.searchTerm, temFiltro());
         return;
     }
 
@@ -296,7 +318,9 @@ export function iniciar() {
         if (en) openNotaModal(en.id);
     });
     // Tocar no card abre a tela do restaurante; os botões do card fazem só a ação deles.
+    wishlistListEl.addEventListener('click', (e) => { if (e.target.closest('.limpar-busca')) limparBusca(); });
     cardsList.addEventListener('click', (e) => {
+        if (e.target.closest('.limpar-busca')) { limparBusca(); return; }
         const mapsLink = e.target.closest('.maps-link');
         if (mapsLink) {
             e.stopPropagation();

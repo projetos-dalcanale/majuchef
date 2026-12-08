@@ -5,7 +5,7 @@ import { wishlistEmptyState, wishlistListEl, wishlistPermissionError } from './e
 import { estado } from './estado.js';
 import { IMG_COVER, IMG_THUMB, cld, imgHtml, reduzirFoto, uploadPhotoToCloudinary } from './fotos.js';
 import { collection, db, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from './firebase.js';
-import { skeletonCards } from './lista.js';
+import { semResultado, skeletonCards } from './lista.js';
 import { euNome, outroNome } from './notas.js';
 import { coordsDeEndereco, lerPonto } from './geo.js';
 import { criarPonto } from './mapa-ponto.js';
@@ -80,7 +80,7 @@ export const renderWishlist = () => {
     wishlistEmptyState.classList.toggle('hidden', estado.wishlist.length > 0);
 
     if (estado.wishlist.length > 0 && filtered.length === 0) {
-        wishlistListEl.innerHTML = '<div class="no-results">Nenhum item encontrado com essa busca.</div>';
+        wishlistListEl.innerHTML = semResultado(true, false);
         return;
     }
 
