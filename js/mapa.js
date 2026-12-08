@@ -56,17 +56,43 @@ const baloaoHtml = (i) => {
         </div>`;
 };
 
+// dx, dy: deslocamento na tela (px), quando o pino divide o lugar com outros
+const icone = (html, tam = 38, dx = 0, dy = 0) => L.divIcon({ className: 'pino-wrap', html, iconSize: [tam, tam], iconAnchor: [tam / 2 - dx, tam / 2 - dy], popupAnchor: [dx, dy - tam / 2] });
+
+// Pinos que se encostam na tela (mesmo lugar ou muito perto) ficam lado a lado, centrados no ponto;
+// ao aproximar, os que se separaram de verdade voltam para o lugar exato. Refeito a cada zoom.
+const PERTO_PX = 30, PASSO_PX = 40;
+const espalhar = () => {
+    if (!mapa) return;
+    const pinos = [...marcadores.values()].map(m => ({ m, p: mapa.latLngToLayerPoint(m.getLatLng()) }));
+    const usados = new Set();
+    pinos.forEach((a) => {
+        if (usados.has(a)) return;
+        const grupo = pinos.filter(b => !usados.has(b) && a.p.distanceTo(b.p) < PERTO_PX);
+        // centro do grupo: os pinos ficam numa linha só, a partir dele
+        const cx = grupo.reduce((s, b) => s + b.p.x, 0) / grupo.length;
+        const cy = grupo.reduce((s, b) => s + b.p.y, 0) / grupo.length;
+        grupo.forEach((b, k) => {
+            usados.add(b);
+            const dx = Math.round(cx + (k - (grupo.length - 1) / 2) * PASSO_PX - b.p.x);
+            const dy = Math.round(cy - b.p.y);
+            if (b.m.dx !== dx || b.m.dy !== dy) { b.m.dx = dx; b.m.dy = dy; b.m.setIcon(icone(b.m.html, 38, dx, dy)); }
+        });
+    });
+};
+
 const desenharPinos = (com) => {
     if (!mapa) return;
     camada.clearLayers();
     marcadores.clear();
-    const icone = (html, tam = 38) => L.divIcon({ className: 'pino-wrap', html, iconSize: [tam, tam], iconAnchor: [tam / 2, tam / 2], popupAnchor: [0, -tam / 2] });
     com.forEach(i => {
         const m = L.marker([i.ponto.lat, i.ponto.lng], { icon: icone(pinoHtml(i)), title: i.nome, riseOnHover: true })
             .bindPopup(baloaoHtml(i), { maxWidth: 240, minWidth: 200 });
+        m.html = pinoHtml(i); m.dx = 0; m.dy = 0;
         camada.addLayer(m);
         marcadores.set(i.key, m);
     });
+    espalhar();
     if (aqui) camada.addLayer(L.marker([aqui.lat, aqui.lng], { icon: icone('<span class="pino pino-eu"></span>', 22), interactive: false, zIndexOffset: 1000 }));
     if (ponto) camada.addLayer(L.marker([ponto.lat, ponto.lng], { icon: icone('<span class="pino pino-origem"><i class="fas fa-location-crosshairs"></i></span>', 34), interactive: false, zIndexOffset: 900 }));
 };
@@ -147,6 +173,7 @@ const criarMapa = () => {
     mapa = L.map(areaEl, { zoomControl: true, attributionControl: true }).setView([-15.79, -47.88], 4);
     L.tileLayer(TILES, { maxZoom: 19, attribution: ATRIBUICAO }).addTo(mapa);
     camada = L.layerGroup().addTo(mapa);
+    mapa.on('zoomend', espalhar);
     // segurar o dedo (ou clique direito): a distância passa a contar dali
     mapa.on('contextmenu', (e) => {
         ponto = { lat: e.latlng.lat, lng: e.latlng.lng };
