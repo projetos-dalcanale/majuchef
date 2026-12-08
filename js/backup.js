@@ -1,29 +1,11 @@
-// Backup: exportar/importar JSON e lembrete de backup.
+// Backup: exportar/importar JSON. A cópia diária automática é feita por um robô no
+// GitHub (repositório privado majuchef-backup), no mesmo formato deste Exportar.
 import { ask, tell } from './dialogo.js';
 import { btnExport, btnImport, importFileInput } from './elementos.js';
 import { estado } from './estado.js';
 import { db, doc, setDoc } from './firebase.js';
-import { diasDesde } from './resumo.js';
 import { toast, todayLocal } from './util.js';
 
-// ===================== LEMBRETE DE BACKUP =====================
-// Guardado só neste celular (localStorage): data do último backup e do último "Agora não".
-export const BACKUP_ULTIMO = 'majuchef-ultimo-backup', BACKUP_ADIADO = 'majuchef-backup-adiado';
-export const lerLocal = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
-export const gravarLocal = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem espaço: ignora */ } };
-export const avisoBackupEl = document.getElementById('aviso-backup');
-export const atualizarAvisoBackup = () => {
-    const ultimo = lerLocal(BACKUP_ULTIMO), adiado = lerLocal(BACKUP_ADIADO);
-    const diasUltimo = ultimo ? diasDesde(ultimo) : null;
-    const mostrar = estado.entriesLoaded && estado.entries.length > 0 && estado.currentTab === 'visitados'
-        && !(adiado && diasDesde(adiado) < 7)
-        && (diasUltimo === null || diasUltimo >= 30);
-    avisoBackupEl.classList.toggle('hidden', !mostrar);
-    if (!mostrar) return;
-    avisoBackupEl.querySelector('.aviso-backup-txt span').textContent = diasUltimo === null
-        ? 'Vocês ainda não fizeram backup neste celular.'
-        : `Faz ${diasUltimo} dias do último backup.`;
-};
 // Liga eventos e faz o que antes rodava solto no carregamento (chamado pelo main.js).
 export function iniciar() {
     // Exporta todos os registros (visitados + lista de desejos) como um
@@ -45,8 +27,6 @@ export function iniciar() {
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        gravarLocal(BACKUP_ULTIMO, todayLocal());
-        atualizarAvisoBackup();
         toast('Backup exportado');
     });
     // Importa um arquivo .json exportado pelo próprio MajuChef, restaurando
@@ -88,10 +68,5 @@ export function iniciar() {
             console.error('Erro ao importar backup:', err);
             tell('Não deu para importar', 'Confira se o arquivo é um backup exportado pelo MajuChef e se a internet está funcionando.');
         }
-    });
-    document.getElementById('btn-backup-agora').addEventListener('click', () => btnExport.click());
-    document.getElementById('btn-backup-depois').addEventListener('click', () => {
-        gravarLocal(BACKUP_ADIADO, todayLocal());
-        atualizarAvisoBackup();
     });
 }

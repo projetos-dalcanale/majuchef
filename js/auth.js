@@ -1,5 +1,4 @@
 // Login, saída e início do app depois de entrar.
-import { avisoBackupEl } from './backup.js';
 import { loadWishlist } from './desejos.js';
 import { esconderDesfazer } from './desfazer.js';
 import { aoEntrar as errosAoEntrar, aoSair as errosAoSair } from './erros.js';
@@ -68,7 +67,6 @@ export function iniciar() {
             cardsList.classList.remove('hidden');
             wishlistListEl.classList.add('hidden');
             notaPendenteEl.classList.add('hidden');
-            avisoBackupEl.classList.add('hidden');
             esconderDesfazer();
             window.closeMenuModal();
             loginScreen.classList.remove('hidden');

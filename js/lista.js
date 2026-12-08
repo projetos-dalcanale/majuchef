@@ -1,5 +1,4 @@
 // Aba Visitados: um card por restaurante, ordens, favoritos, abas e avisos da lista.
-import { atualizarAvisoBackup } from './backup.js';
 import { shareLugar } from './compartilhar.js';
 import { renderWishlist } from './desejos.js';
 import { btnToggleFavoritos, cardsList, emptyState, pageTitle, permissionError, searchInput, sortLabel, sortRow, sortSelect, tabDesejos, tabVisitados, wishlistEmptyState, wishlistListEl, wishlistPermissionError } from './elementos.js';
@@ -179,7 +178,7 @@ export const atualizarAvisoPratos = () => {
     notaPendenteEl.querySelector('.nota-pendente-txt').textContent =
         `${n} ${n === 1 ? 'prato esperando' : 'pratos esperando'} sua nota`;
 };
-export const atualizarAvisoNota = () => { atualizarAvisoPratos(); atualizarAvisoBackup(); };
+export const atualizarAvisoNota = () => { atualizarAvisoPratos(); };
 
 export const renderCards = () => {
     renderFilterChips();
