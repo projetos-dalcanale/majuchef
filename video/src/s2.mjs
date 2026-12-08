@@ -6,7 +6,6 @@ const cards = [
   ["Sushi Hanami", "Boqueirão, Santos · 3 visitas", 9.5, "sushi"],
   ["Padoca da Vila", "Vila Mathias · café da manhã", 8, "padoca"],
   ["Burguer do Porto", "Ponta da Praia · 2 visitas", 7, "burguer"],
-  ["Açaí da Orla", "Embaré, Santos · há 1 semana", 8.5, "acai"],
 ];
 
 const cardHtml = cards
@@ -31,7 +30,7 @@ const css = `
     .s2-l { display: inline-block; opacity: 0; }
     #s2-cam { position: absolute; inset: 0; }
     #s2-phone { position: absolute; left: 340px; top: 470px; width: 400px; height: 830px; }
-    #s2-float { position: absolute; inset: 0; border-radius: 66px; background: #2b2523; padding: 14px;
+    #s2-float { will-change: transform; position: absolute; inset: 0; border-radius: 66px; background: #2b2523; padding: 14px;
       box-shadow: 0 50px 90px -40px rgba(80,30,40,.55), inset 0 0 0 2px #4a403d; }
     #s2-screen { position: relative; width: 372px; height: 802px; border-radius: 52px; overflow: hidden;
       background: radial-gradient(120% 40% at 50% 0%, ${C.roseSoft}, rgba(253,241,244,0) 70%), ${C.bg}; }
@@ -70,7 +69,7 @@ const css = `
       box-shadow: 0 10px 22px -8px ${C.rose}; display: grid; place-items: center; color: #fff; font-size: 34px; font-weight: 500; line-height: 1; }`;
 
 const body = `
-    <div id="s2-lock">
+    <div id="s2-lock" data-layout-allow-safe-zone>
       <div id="s2-ico"><div id="s2-icoin">${icon("s2i", 118)}</div></div>
       <div id="s2-name">${letters}</div>
     </div>

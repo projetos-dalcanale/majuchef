@@ -21,7 +21,7 @@ for (let i = 0; i <= N * 2; i++) {
 
 const css = `
     .s4-card { position: absolute; top: 470px; width: 450px; height: 440px; }
-    .s4-cf { position: absolute; inset: 0; border-radius: 48px; background: ${C.surface}; border: 1px solid ${C.line}; box-shadow: ${SHADOW}; }
+    .s4-cf { will-change: transform; position: absolute; inset: 0; border-radius: 48px; background: ${C.surface}; border: 1px solid ${C.line}; box-shadow: ${SHADOW}; }
     .s4-av { position: absolute; left: 150px; top: 22px; width: 150px; height: 180px; }
     .s4-nm { position: absolute; left: 0; right: 0; top: 206px; text-align: center; font-weight: 700; font-size: 40px; letter-spacing: -0.01em; }
     .s4-badge { position: absolute; left: 130px; top: 282px; width: 190px; height: 128px; }
@@ -48,14 +48,14 @@ const body = `
 ${card("M", "Matheus", "matheus", 70, `<div id="s4-bin9" class="s4-bin">9</div>`)}
 ${card("N", "Naju", "naju", 560, `<div id="s4-binL" class="s4-bin"></div><div id="s4-binG" class="s4-bin"></div>
         <div id="s4-lockw">${LOCK("s4l", 80)}</div><div id="s4-n8">8</div>`)}
-    <div id="s4-f9" class="s4-fly" style="left:200px">9</div>
-    <div id="s4-f8" class="s4-fly" style="left:690px">8</div>
+    <div id="s4-f9" class="s4-fly" data-layout-allow-overlap style="left:200px">9</div>
+    <div id="s4-f8" class="s4-fly" data-layout-allow-overlap style="left:690px">8</div>
     <div id="s4-selo"><div id="s4-selof">
       <svg width="320" height="320" viewBox="-160 -160 320 320"><path d="${d}Z" fill="${C.good}"/><circle r="112" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4"/></svg>
       <div id="s4-shine"><div id="s4-shinebar"></div></div>
       <div id="s4-val">8,5</div>
     </div></div>
-    <div id="s4-pill"><span><i></i>nota do casal</span></div>`;
+    <div id="s4-pill" data-layout-allow-safe-zone><span><i></i>nota do casal</span></div>`;
 
 const script = `
       gsap.set("#s4l-shackle", { svgOrigin: "70 48", smoothOrigin: false });

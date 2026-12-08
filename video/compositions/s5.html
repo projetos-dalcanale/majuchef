@@ -7,14 +7,88 @@
     @font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); }
     #root { position: absolute; inset: 0; font-family: "Plus Jakarta Sans", sans-serif; color: #292524; }
 
+    .s5-t { position: absolute; width: 290px; height: 290px; }
+    .s5-tf { will-change: transform; position: absolute; inset: 0; border-radius: 36px; overflow: hidden; box-shadow: 0 2px 4px rgba(80,30,40,.05), 0 30px 60px -28px rgba(80,30,40,.32); border: 8px solid #fff; }
+    .s5-sh { position: absolute; left: 50px; top: 196px; width: 180px; height: 40px; border-radius: 50%; background: rgba(80,30,40,.12); filter: blur(6px); }
+    .s5-d { position: absolute; left: 27px; top: 27px; }
+    #s5-t1 { z-index: 3; }
+    #s5-cap { position: absolute; left: 170px; top: 1090px; width: 740px; height: 190px; z-index: 4; }
+    #s5-capf { position: absolute; inset: 0; border-radius: 44px; background: #ffffff; box-shadow: 0 2px 4px rgba(80,30,40,.05), 0 30px 60px -28px rgba(80,30,40,.32); border: 1px solid rgba(120,72,80,.12); }
+    #s5-name { position: absolute; left: 44px; top: 34px; font-family: "Fraunces", serif; font-weight: 700; font-size: 62px; letter-spacing: -0.02em; }
+    .s5-w { display: inline-block; opacity: 0; }
+    #s5-meta { position: absolute; left: 46px; top: 120px; font-size: 28px; font-weight: 600; color: #6b635e; }
+    #s5-score { position: absolute; right: 36px; top: 44px; width: 118px; height: 104px; border-radius: 30px; background: #d6f5e8; color: #047857;
+      display: grid; place-items: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 50px; }
   </style>
   <div id="root" data-composition-id="s5" data-width="1080" data-height="1920">
-    <!-- cena ainda não feita -->
+
+    <div id="s5-t0" class="s5-t" style="left:83px;top:470px"><div id="s5-tf0" class="s5-tf" style="background:#ffe4ea">
+        <i class="s5-sh"></i><svg class="s5-d" width="220" height="220" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f1d6dc" stroke-width="2"/><circle cx="50" cy="50" r="35" fill="#f9edd2"/>
+    <path d="M22 54 C20 34 36 22 52 22 C70 22 80 36 78 52 C76 70 62 80 48 78 C32 76 23 66 22 54 Z" fill="#f2c96b"/>
+    <g fill="#fbe3a3"><ellipse cx="38" cy="40" rx="3" ry="1.8"/><ellipse cx="56" cy="34" rx="3" ry="1.8" transform="rotate(30 56 34)"/><ellipse cx="64" cy="58" rx="3" ry="1.8"/><ellipse cx="42" cy="64" rx="3" ry="1.8" transform="rotate(-20 42 64)"/><ellipse cx="50" cy="50" rx="3" ry="1.8"/><ellipse cx="30" cy="54" rx="3" ry="1.8"/><ellipse cx="68" cy="44" rx="3" ry="1.8" transform="rotate(50 68 44)"/></g>
+    <g fill="#8a5a33"><path d="M40 46 a7 6 0 0 1 14 0 Z"/><rect x="45" y="45" width="4" height="7" rx="1.5"/><path d="M56 56 a6 5 0 0 1 12 0 Z"/><rect x="60.5" y="55" width="3.5" height="6" rx="1.5"/></g>
+    <g fill="#4d9e5a"><path d="M33 44 q4 -6 8 0 q-4 4 -8 0 Z"/><path d="M58 40 q3 -5 7 -1 q-4 4 -7 1 Z"/><path d="M47 66 q3 -5 7 0 q-4 3 -7 0 Z"/></g></svg></div></div>
+    <div id="s5-t1" class="s5-t" style="left:395px;top:470px"><div id="s5-tf1" class="s5-tf" style="background:#e0f2fe">
+        <i class="s5-sh"></i><svg class="s5-d" width="220" height="220" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="20" width="88" height="62" rx="12" fill="#3b2f2c"/><rect x="10" y="24" width="80" height="54" rx="9" fill="#4a3c38"/>
+    <g><rect x="16" y="34" width="30" height="16" rx="7" fill="#fffaf2"/><path d="M14 36 C20 26 42 26 48 36 C42 40 20 40 14 36 Z" fill="#fb7a55"/><path d="M22 31 l4 6 M30 30 l4 6 M38 31 l4 6" stroke="#ffc6b3" stroke-width="2" stroke-linecap="round"/></g>
+    <g><rect x="16" y="56" width="30" height="16" rx="7" fill="#fffaf2"/><path d="M14 58 C20 48 42 48 48 58 C42 62 20 62 14 58 Z" fill="#fb7a55"/><path d="M22 53 l4 6 M30 52 l4 6 M38 53 l4 6" stroke="#ffc6b3" stroke-width="2" stroke-linecap="round"/></g>
+    <g><circle cx="66" cy="40" r="12" fill="#1c2a22"/><circle cx="66" cy="40" r="8.5" fill="#fffaf2"/><circle cx="66" cy="40" r="4" fill="#fb7a55"/></g>
+    <g><circle cx="66" cy="64" r="12" fill="#1c2a22"/><circle cx="66" cy="64" r="8.5" fill="#fffaf2"/><circle cx="66" cy="64" r="4" fill="#7cc576"/></g>
+    <circle cx="84" cy="52" r="4" fill="#9ccf6e"/></svg></div></div>
+    <div id="s5-t2" class="s5-t" style="left:707px;top:470px"><div id="s5-tf2" class="s5-tf" style="background:#fff1d1">
+        <i class="s5-sh"></i><svg class="s5-d" width="220" height="220" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f1d6dc" stroke-width="2"/><path d="M22 44 C22 26 36 20 50 20 C64 20 78 26 78 44 Z" fill="#e9a23b"/>
+    <g fill="#fff3d0"><ellipse cx="38" cy="30" rx="2.4" ry="1.4"/><ellipse cx="50" cy="26" rx="2.4" ry="1.4"/><ellipse cx="62" cy="31" rx="2.4" ry="1.4"/><ellipse cx="44" cy="36" rx="2.4" ry="1.4"/><ellipse cx="57" cy="37" rx="2.4" ry="1.4"/></g>
+    <path d="M18 48 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 v4 h-64 Z" fill="#6cbf4b"/>
+    <path d="M20 50 H80 L72 60 L64 52 L56 61 L48 52 L38 60 L30 52 Z" fill="#ffcf3f"/>
+    <rect x="20" y="54" width="60" height="11" rx="5.5" fill="#6b3a22"/>
+    <path d="M22 68 H78 C78 76 70 80 50 80 C30 80 22 76 22 68 Z" fill="#e39a33"/></svg></div></div>
+    <div id="s5-t3" class="s5-t" style="left:83px;top:782px"><div id="s5-tf3" class="s5-tf" style="background:#ede9fe">
+        <i class="s5-sh"></i><svg class="s5-d" width="220" height="220" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="56" rx="44" ry="36" fill="#fff"/><ellipse cx="50" cy="44" rx="40" ry="20" fill="#f1d6dc"/>
+    <ellipse cx="50" cy="44" rx="36" ry="17" fill="#5b2368"/>
+    <path d="M12 46 C14 74 30 88 50 88 C70 88 86 74 88 46 C80 60 66 64 50 64 C34 64 20 60 12 46 Z" fill="#c4b5fd" opacity=".55"/>
+    <g fill="#fff2b3" stroke="#e9d27a" stroke-width="1.2"><circle cx="34" cy="40" r="6"/><circle cx="46" cy="36" r="6"/><circle cx="40" cy="48" r="6"/></g>
+    <g fill="#c98a3e"><circle cx="58" cy="48" r="2"/><circle cx="63" cy="44" r="2"/><circle cx="60" cy="52" r="2"/><circle cx="67" cy="50" r="2"/><circle cx="55" cy="42" r="2"/></g>
+    <path d="M68 34 C64 30 66 26 70 27 C74 26 77 30 73 35 L70 38 Z" fill="#e8424f"/><path d="M68 28 l2 -3 l2 3" stroke="#4d9e5a" stroke-width="2" fill="none"/></svg></div></div>
+    <div id="s5-t4" class="s5-t" style="left:395px;top:782px"><div id="s5-tf4" class="s5-tf" style="background:#ffedd5">
+        <i class="s5-sh"></i><svg class="s5-d" width="220" height="220" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f1d6dc" stroke-width="2"/><path d="M18 62 C18 36 38 24 56 24 C74 24 86 36 84 52 C82 64 70 68 50 68 C34 68 18 70 18 62 Z" fill="#f2b53a" transform="rotate(-8 50 50)"/>
+    <path d="M20 64 C34 70 62 70 82 54" fill="none" stroke="#d98f25" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 6" transform="rotate(-8 50 50)"/>
+    <g fill="#f8cf72"><circle cx="44" cy="40" r="2.2"/><circle cx="58" cy="36" r="2"/><circle cx="66" cy="46" r="2.2"/><circle cx="36" cy="52" r="1.8"/></g>
+    <path d="M70 72 h16 l-3 10 h-10 Z" fill="#fff" stroke="#f1d6dc" stroke-width="1.5"/><path d="M73 72 v-4 q5 -4 10 0 v4" fill="#e8424f"/></svg></div></div>
+    <div id="s5-t5" class="s5-t" style="left:707px;top:782px"><div id="s5-tf5" class="s5-tf" style="background:#d6f5e8">
+        <i class="s5-sh"></i><svg class="s5-d" width="220" height="220" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f1d6dc" stroke-width="2"/><ellipse cx="38" cy="56" rx="26" ry="15" fill="#e3a04f" transform="rotate(-18 38 56)"/>
+    <path d="M24 58 q5 -8 10 -12 M34 62 q5 -8 10 -12 M44 64 q5 -8 9 -11" stroke="#c47a2c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="36" y="50" width="16" height="6" rx="3" fill="#ffe08a" transform="rotate(-18 44 53)"/>
+    <circle cx="68" cy="38" r="17" fill="#fff" stroke="#f1d6dc" stroke-width="2"/><circle cx="68" cy="38" r="12.5" fill="#7a4427"/><path d="M62 36 q6 -4 12 0" stroke="#c08a5c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M84 36 q8 0 8 6 q0 6 -8 6" fill="none" stroke="#f1d6dc" stroke-width="3"/></svg></div></div>
+    <div id="s5-cap"><div id="s5-capf">
+      <div id="s5-name"><span class="s5-w">Sushi</span> <span class="s5-w">Hanami</span></div>
+      <div id="s5-meta">Boqueirão, Santos · 3 visitas</div>
+      <div id="s5-score">9,5</div>
+    </div></div>
   </div>
   <script>
     (function () {
       const tl = gsap.timeline({ paused: true });
 
+      tl.fromTo("#s5-t4", { y: -1100, x: 0, rotation: -16, opacity: 1 }, { y: 0, x: 0, rotation: -2.0, duration: 0.95, ease: "expo.out" }, 0.05);
+      tl.fromTo("#s5-t0", { y: -1100, x: -60, rotation: -18, opacity: 1 }, { y: 0, x: 0, rotation: -2.3, duration: 0.95, ease: "expo.out" }, 0.16);
+      tl.fromTo("#s5-t5", { y: -1100, x: 60, rotation: 12, opacity: 1 }, { y: 0, x: 0, rotation: 1.5, duration: 0.95, ease: "expo.out" }, 0.27);
+      tl.fromTo("#s5-t2", { y: -1100, x: 60, rotation: -10, opacity: 1 }, { y: 0, x: 0, rotation: -1.3, duration: 0.95, ease: "expo.out" }, 0.38);
+      tl.fromTo("#s5-t3", { y: -1100, x: -60, rotation: 22, opacity: 1 }, { y: 0, x: 0, rotation: 2.8, duration: 0.95, ease: "expo.out" }, 0.49);
+      tl.fromTo("#s5-t1", { y: -1100, x: 0, rotation: 14, opacity: 1 }, { y: 0, x: 0, rotation: 1.8, duration: 0.95, ease: "expo.out" }, 0.60);
+      // flutuação leve das fotos
+      tl.fromTo(".s5-tf", { y: -3 }, { y: 3, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.07 }, 1.1);
+      // as outras recuam e o sushi cresce até o centro
+      tl.to(["#s5-t0", "#s5-t2", "#s5-t3", "#s5-t4", "#s5-t5"], { scale: 0.9, opacity: 0.28, duration: 0.8, ease: "expo.inOut", stagger: 0.03 }, 2.3);
+      tl.to("#s5-t1", { x: 0, y: 185, scale: 1.72, rotation: -2, duration: 0.85, ease: "expo.inOut" }, 2.3);
+      tl.fromTo("#s5-cap", { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.85, ease: "expo.out" }, 2.95);
+      tl.fromTo(".s5-w", { y: 34, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out", stagger: 0.065 }, 3.05);
+      tl.fromTo("#s5-meta", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 3.2);
+      tl.fromTo("#s5-score", { scale: 0, rotation: -24 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(1.9)" }, 3.25);
+      // saída
+      tl.to(["#s5-t0", "#s5-t2", "#s5-t3", "#s5-t4", "#s5-t5"], { y: -200, opacity: 0, duration: 0.42, ease: "power3.in", stagger: 0.02 }, 4.45);
+      tl.to("#s5-t1", { y: -15, opacity: 0, scale: 1.5, duration: 0.42, ease: "power3.in" }, 4.55);
+      tl.fromTo("#s5-cap", { y: 0, opacity: 1 }, { y: -150, opacity: 0, duration: 0.42, ease: "power3.in", immediateRender: false }, 4.6);
       window.__timelines["s5"] = tl;
     })();
   </script>

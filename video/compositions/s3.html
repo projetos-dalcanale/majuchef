@@ -7,14 +7,100 @@
     @font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); }
     #root { position: absolute; inset: 0; font-family: "Plus Jakarta Sans", sans-serif; color: #292524; }
 
+    #s3-card { position: absolute; left: 90px; top: 462px; width: 900px; height: 790px; }
+    #s3-cf { will-change: transform; position: absolute; inset: 0; border-radius: 56px; background: #ffffff; border: 1px solid rgba(120,72,80,.12); box-shadow: 0 2px 4px rgba(80,30,40,.05), 0 30px 60px -28px rgba(80,30,40,.32); }
+    #s3-grab { position: absolute; left: 410px; top: 18px; width: 80px; height: 9px; border-radius: 5px; background: #efd9df; }
+    #s3-head { position: absolute; left: 52px; top: 52px; font-family: "Fraunces", serif; font-weight: 700; font-size: 54px; letter-spacing: -0.02em; }
+    .s3-lab { position: absolute; left: 56px; font-weight: 700; font-size: 29px; color: #6b635e; }
+    #s3-inp { position: absolute; left: 48px; right: 48px; top: 190px; height: 104px; border-radius: 28px; background: #f8eaee;
+      border: 3px solid #e11d48; display: flex; align-items: center; padding: 0 30px; font-weight: 700; font-size: 44px; white-space: nowrap; }
+    .s3-ch { display: none; }
+    #s3-caret { display: inline-block; width: 4px; height: 50px; background: #e11d48; margin-left: 4px; border-radius: 2px; }
+    #s3-here { position: absolute; left: 48px; right: 48px; top: 318px; height: 96px; border-radius: 28px; overflow: hidden; }
+    #s3-hbg { position: absolute; inset: 0; background: #f8eaee; }
+    #s3-hbg2 { position: absolute; inset: 0; background: #ffe4ea; opacity: 0; }
+    #s3-hl1, #s3-hl2 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 700; font-size: 34px; }
+    #s3-hl2 { color: #be123c; }
+    #s3-cross { width: 34px; height: 34px; border-radius: 50%; border: 5px solid #292524; position: relative; }
+    #s3-cross:after { content: ""; position: absolute; left: 7px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: #292524; }
+    .s3-hw { display: inline-block; opacity: 0; }
+    #s3-pin { width: 46px; height: 58px; display: block; }
+    #s3-rip1, #s3-rip2 { position: absolute; width: 160px; height: 160px; border-radius: 50%; border: 6px solid #e11d48; opacity: 0; }
+    #s3-rip1 { left: 370px; top: 286px; } #s3-rip2 { left: 534px; top: 604px; }
+    #s3-grid { position: absolute; left: 48px; top: 500px; width: 804px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .s3-nb { position: relative; height: 112px; border-radius: 28px; background: #f8eaee; display: grid; place-items: center; font-weight: 800; font-size: 42px; }
+    .s3-nb span { grid-area: 1 / 1; }
+    .s3-nl { position: absolute; inset: 0; border-radius: 28px; opacity: 0; }
+    .s3-nt { opacity: 0; position: relative; }
   </style>
   <div id="root" data-composition-id="s3" data-width="1080" data-height="1920">
-    <!-- cena ainda não feita -->
+
+    <div id="s3-card"><div id="s3-cf">
+      <div id="s3-grab"></div>
+      <div id="s3-head">Nova visita</div>
+      <div class="s3-lab" style="top:146px">Restaurante</div>
+      <div id="s3-inp"><span id="s3-ch0" class="s3-ch">C</span><span id="s3-ch1" class="s3-ch">a</span><span id="s3-ch2" class="s3-ch">n</span><span id="s3-ch3" class="s3-ch">t</span><span id="s3-ch4" class="s3-ch">i</span><span id="s3-ch5" class="s3-ch">n</span><span id="s3-ch6" class="s3-ch">a</span><span id="s3-ch7" class="s3-ch">&nbsp;</span><span id="s3-ch8" class="s3-ch">N</span><span id="s3-ch9" class="s3-ch">o</span><span id="s3-ch10" class="s3-ch">n</span><span id="s3-ch11" class="s3-ch">n</span><span id="s3-ch12" class="s3-ch">a</span><span id="s3-ch13" class="s3-ch">&nbsp;</span><span id="s3-ch14" class="s3-ch">R</span><span id="s3-ch15" class="s3-ch">o</span><span id="s3-ch16" class="s3-ch">s</span><span id="s3-ch17" class="s3-ch">a</span><span id="s3-caret"></span></div>
+      <div id="s3-here"><div id="s3-hbg"></div><div id="s3-hbg2"></div>
+        <div id="s3-hl1"><span id="s3-cross"></span><span>Estou aqui</span></div>
+        <div id="s3-hl2"><span id="s3-pinw"><svg id="s3-pin" width="46" height="57.5" viewBox="0 0 40 50" xmlns="http://www.w3.org/2000/svg" overflow="visible"><path d="M20 49 C20 49 3 30 3 18 C3 8.6 10.6 1 20 1 C29.4 1 37 8.6 37 18 C37 30 20 49 20 49 Z" fill="#e11d48"/><circle cx="20" cy="18" r="7" fill="#fff"/></svg></span><span class="s3-hw">Gonzaga,</span><span class="s3-hw">Santos</span><span class="s3-hw">✓</span></div>
+      </div>
+      <div class="s3-lab" style="top:450px">Sua nota</div>
+      <div id="s3-grid"><div id="s3-n1" class="s3-nb"><i id="s3-nl1" class="s3-nl" style="background:#fee2e2"></i><span id="s3-nm1" style="color:#6b635e">1</span><span id="s3-nt1" class="s3-nt" style="color:#b91c1c">1</span></div><div id="s3-n2" class="s3-nb"><i id="s3-nl2" class="s3-nl" style="background:#fee2e2"></i><span id="s3-nm2" style="color:#6b635e">2</span><span id="s3-nt2" class="s3-nt" style="color:#b91c1c">2</span></div><div id="s3-n3" class="s3-nb"><i id="s3-nl3" class="s3-nl" style="background:#fee2e2"></i><span id="s3-nm3" style="color:#6b635e">3</span><span id="s3-nt3" class="s3-nt" style="color:#b91c1c">3</span></div><div id="s3-n4" class="s3-nb"><i id="s3-nl4" class="s3-nl" style="background:#fee2e2"></i><span id="s3-nm4" style="color:#6b635e">4</span><span id="s3-nt4" class="s3-nt" style="color:#b91c1c">4</span></div><div id="s3-n5" class="s3-nb"><i id="s3-nl5" class="s3-nl" style="background:#ffedd5"></i><span id="s3-nm5" style="color:#6b635e">5</span><span id="s3-nt5" class="s3-nt" style="color:#c2410c">5</span></div><div id="s3-n6" class="s3-nb"><i id="s3-nl6" class="s3-nl" style="background:#ffedd5"></i><span id="s3-nm6" style="color:#6b635e">6</span><span id="s3-nt6" class="s3-nt" style="color:#c2410c">6</span></div><div id="s3-n7" class="s3-nb"><i id="s3-nl7" class="s3-nl" style="background:#ffedd5"></i><span id="s3-nm7" style="color:#6b635e">7</span><span id="s3-nt7" class="s3-nt" style="color:#c2410c">7</span></div><div id="s3-n8" class="s3-nb"><i id="s3-nl8" class="s3-nl" style="background:#d6f5e8"></i><span id="s3-nm8" style="color:#6b635e">8</span><span id="s3-nt8" class="s3-nt" style="color:#047857">8</span></div><div id="s3-n9" class="s3-nb"><i id="s3-nl9" class="s3-nl" style="background:#047857"></i><span id="s3-nm9" style="color:#6b635e">9</span><span id="s3-nt9" class="s3-nt" style="color:#fff">9</span></div><div id="s3-n10" class="s3-nb"><i id="s3-nl10" class="s3-nl" style="background:#d6f5e8"></i><span id="s3-nm10" style="color:#6b635e">10</span><span id="s3-nt10" class="s3-nt" style="color:#047857">10</span></div></div>
+      <div id="s3-rip1"></div><div id="s3-rip2"></div>
+    </div></div>
   </div>
   <script>
     (function () {
       const tl = gsap.timeline({ paused: true });
 
+      tl.fromTo("#s3-card", { y: 240, opacity: 0, rotation: 3 }, { y: 0, opacity: 1, rotation: 0, duration: 1.0, ease: "expo.out" }, 0.0);
+      tl.fromTo("#s3-head", { y: 34, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out" }, 0.25);
+      tl.fromTo(".s3-lab", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out", stagger: 0.25 }, 0.4);
+      tl.fromTo("#s3-inp", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: "expo.out" }, 0.45);
+      tl.fromTo("#s3-here", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.75, ease: "expo.out" }, 0.55);
+      tl.fromTo(".s3-nb", { y: 40, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "expo.out", stagger: 0.035 }, 0.7);
+      // digitação com cursor piscando
+      tl.set("#s3-ch0", { display: "inline" }, 0.850);
+      tl.set("#s3-ch1", { display: "inline" }, 0.912);
+      tl.set("#s3-ch2", { display: "inline" }, 0.974);
+      tl.set("#s3-ch3", { display: "inline" }, 1.036);
+      tl.set("#s3-ch4", { display: "inline" }, 1.098);
+      tl.set("#s3-ch5", { display: "inline" }, 1.160);
+      tl.set("#s3-ch6", { display: "inline" }, 1.222);
+      tl.set("#s3-ch7", { display: "inline" }, 1.284);
+      tl.set("#s3-ch8", { display: "inline" }, 1.346);
+      tl.set("#s3-ch9", { display: "inline" }, 1.408);
+      tl.set("#s3-ch10", { display: "inline" }, 1.470);
+      tl.set("#s3-ch11", { display: "inline" }, 1.532);
+      tl.set("#s3-ch12", { display: "inline" }, 1.594);
+      tl.set("#s3-ch13", { display: "inline" }, 1.656);
+      tl.set("#s3-ch14", { display: "inline" }, 1.718);
+      tl.set("#s3-ch15", { display: "inline" }, 1.780);
+      tl.set("#s3-ch16", { display: "inline" }, 1.842);
+      tl.set("#s3-ch17", { display: "inline" }, 1.904);
+      tl.fromTo("#s3-caret", { opacity: 1 }, { keyframes: { opacity: [1, 1, 0, 0, 1] }, duration: 0.5, ease: "none", repeat: 6 }, 2.0);
+      // "Estou aqui": toque, o fundo fica rosa, o pino cai e entra o bairro
+      tl.fromTo("#s3-rip1", { scale: 0.2, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, 2.05);
+      tl.to("#s3-here", { keyframes: { scale: [1, 0.96, 1] }, duration: 0.3, ease: "sine.inOut" }, 2.05);
+      tl.fromTo("#s3-hbg2", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 2.12);
+      tl.fromTo("#s3-hl1", { y: 0, opacity: 1, filter: "blur(0px)" }, { y: -30, opacity: 0, filter: "blur(6px)", duration: 0.32, ease: "power3.in", immediateRender: false }, 2.1);
+      tl.fromTo("#s3-pinw", { y: -90, scale: 0, rotation: -24 }, { y: 0, scale: 1, rotation: 0, duration: 0.6, ease: "back.out(1.9)" }, 2.3);
+      tl.fromTo(".s3-hw", { y: 34, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out", stagger: 0.065 }, 2.4);
+      // nota: o brilho corre de 1 a 9 e fica no 9
+      tl.to(["#s3-nl1", "#s3-nt1"], { keyframes: { opacity: [0, 1, 0] }, duration: 0.3, ease: "sine.inOut" }, 2.950);
+      tl.to(["#s3-nl2", "#s3-nt2"], { keyframes: { opacity: [0, 1, 0] }, duration: 0.3, ease: "sine.inOut" }, 3.025);
+      tl.to(["#s3-nl3", "#s3-nt3"], { keyframes: { opacity: [0, 1, 0] }, duration: 0.3, ease: "sine.inOut" }, 3.100);
+      tl.to(["#s3-nl4", "#s3-nt4"], { keyframes: { opacity: [0, 1, 0] }, duration: 0.3, ease: "sine.inOut" }, 3.175);
+      tl.to(["#s3-nl5", "#s3-nt5"], { keyframes: { opacity: [0, 1, 0] }, duration: 0.3, ease: "sine.inOut" }, 3.250);
+      tl.to(["#s3-nl6", "#s3-nt6"], { keyframes: { opacity: [0, 1, 0] }, duration: 0.3, ease: "sine.inOut" }, 3.325);
+      tl.to(["#s3-nl7", "#s3-nt7"], { keyframes: { opacity: [0, 1, 0] }, duration: 0.3, ease: "sine.inOut" }, 3.400);
+      tl.to(["#s3-nl8", "#s3-nt8"], { keyframes: { opacity: [0, 1, 0] }, duration: 0.3, ease: "sine.inOut" }, 3.475);
+      tl.fromTo("#s3-nm9", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power2.in" }, 3.550);
+      tl.fromTo(["#s3-nl9", "#s3-nt9"], { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power2.out" }, 3.550);
+      tl.to("#s3-n9", { keyframes: { scale: [1, 1.16, 1], rotation: [0, -6, 0] }, duration: 0.55, ease: "back.out(1.9)" }, 3.550);
+      tl.fromTo("#s3-rip2", { scale: 0.2, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, 3.55);
+      tl.fromTo("#s3-cf", { y: -4 }, { y: 4, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 2 }, 1.0);
+      tl.fromTo("#s3-card", { y: 0, opacity: 1 }, { y: -220, opacity: 0, duration: 0.42, ease: "power3.in", immediateRender: false }, 4.5);
       window.__timelines["s3"] = tl;
     })();
   </script>

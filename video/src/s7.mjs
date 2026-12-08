@@ -54,7 +54,7 @@ for (let i = 0; i < 30; i++) {
 
 const css = `
     #s7-wheel { position: absolute; left: 220px; top: 470px; width: 640px; height: 640px; }
-    #s7-float { position: absolute; inset: 0; }
+    #s7-float { will-change: transform; position: absolute; inset: 0; }
     #s7-bump { position: absolute; inset: 0; border-radius: 50%; background: ${C.surface}; padding: 10px;
       box-shadow: 0 0 0 7px ${C.rose}, 0 50px 80px -36px rgba(80,30,40,.5); }
     #s7-spin { width: 620px; height: 620px; border-radius: 50%; overflow: hidden; }
@@ -70,7 +70,7 @@ const css = `
     #s7-res { position: absolute; left: 150px; top: 1136px; width: 780px; height: 168px; }
     #s7-resf { position: absolute; inset: 0; border-radius: 44px; background: ${C.surface}; box-shadow: ${SHADOW}; border: 1px solid ${C.line}; }
     #s7-pill { position: absolute; left: 0; right: 0; top: 18px; display: flex; justify-content: center; }
-    #s7-pill span { height: 44px; padding: 0 20px; border-radius: 999px; background: ${C.amberSoft}; color: ${C.amberInk}; font-weight: 700; font-size: 24px;
+    #s7-pill span { height: 48px; padding: 0 20px; border-radius: 999px; background: ${C.amberSoft}; color: ${C.amberInk}; font-weight: 700; font-size: 28px;
       display: flex; align-items: center; gap: 8px; }
     #s7-name { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 66px;
       color: ${C.roseInk}; letter-spacing: -0.02em; line-height: 1.1; }

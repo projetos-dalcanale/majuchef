@@ -8,7 +8,7 @@
     #root { position: absolute; inset: 0; font-family: "Plus Jakarta Sans", sans-serif; color: #292524; }
 
     .s4-card { position: absolute; top: 470px; width: 450px; height: 440px; }
-    .s4-cf { position: absolute; inset: 0; border-radius: 48px; background: #ffffff; border: 1px solid rgba(120,72,80,.12); box-shadow: 0 2px 4px rgba(80,30,40,.05), 0 30px 60px -28px rgba(80,30,40,.32); }
+    .s4-cf { will-change: transform; position: absolute; inset: 0; border-radius: 48px; background: #ffffff; border: 1px solid rgba(120,72,80,.12); box-shadow: 0 2px 4px rgba(80,30,40,.05), 0 30px 60px -28px rgba(80,30,40,.32); }
     .s4-av { position: absolute; left: 150px; top: 22px; width: 150px; height: 180px; }
     .s4-nm { position: absolute; left: 0; right: 0; top: 206px; text-align: center; font-weight: 700; font-size: 40px; letter-spacing: -0.01em; }
     .s4-badge { position: absolute; left: 130px; top: 282px; width: 190px; height: 128px; }
@@ -67,14 +67,14 @@
     </svg></div><div id="s4-n8">8</div></div>
       </div>
     </div>
-    <div id="s4-f9" class="s4-fly" style="left:200px">9</div>
-    <div id="s4-f8" class="s4-fly" style="left:690px">8</div>
+    <div id="s4-f9" class="s4-fly" data-layout-allow-overlap style="left:200px">9</div>
+    <div id="s4-f8" class="s4-fly" data-layout-allow-overlap style="left:690px">8</div>
     <div id="s4-selo"><div id="s4-selof">
       <svg width="320" height="320" viewBox="-160 -160 320 320"><path d="M0.0 -145.0 L25.8 -129.5 L55.5 -134.0 L73.3 -109.8 L102.5 -102.5 L109.8 -73.3 L134.0 -55.5 L129.5 -25.8 L145.0 -0.0 L129.5 25.8 L134.0 55.5 L109.8 73.3 L102.5 102.5 L73.3 109.8 L55.5 134.0 L25.8 129.5 L0.0 145.0 L-25.8 129.5 L-55.5 134.0 L-73.3 109.8 L-102.5 102.5 L-109.8 73.3 L-134.0 55.5 L-129.5 25.8 L-145.0 0.0 L-129.5 -25.8 L-134.0 -55.5 L-109.8 -73.3 L-102.5 -102.5 L-73.3 -109.8 L-55.5 -134.0 L-25.8 -129.5 L-0.0 -145.0 Z" fill="#047857"/><circle r="112" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="4"/></svg>
       <div id="s4-shine"><div id="s4-shinebar"></div></div>
       <div id="s4-val">8,5</div>
     </div></div>
-    <div id="s4-pill"><span><i></i>nota do casal</span></div>
+    <div id="s4-pill" data-layout-allow-safe-zone><span><i></i>nota do casal</span></div>
   </div>
   <script>
     (function () {

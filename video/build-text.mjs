@@ -8,7 +8,7 @@ const END = 41;
 // *palavra* = palavra-chave em rosa
 const frases = [
   { txt: "Onde foi aquele *risoto* mesmo?", tin: 0.25 },
-  { txt: "nosso diário de restaurantes", tin: 1.05, sub: true },
+  { txt: "nosso diário de restaurantes", tin: 1.05, sub: true, tout: 2.98 },
   { txt: "Registra ali na *mesa*", tin: 0.3 },
   { txt: "Cada um dá a sua *nota*", tin: 0.3 },
   { txt: "Toda *foto* guardada", tin: 0.3 },
@@ -24,7 +24,7 @@ frases.forEach((f, i) => {
   const n = i + 1;
   const id = `t${n}`;
   const dur = i < 8 ? r3(S[i + 1] + 0.8 - S[i]) : r3(END - S[i]);
-  const tout = i < 8 ? r3(S[i + 1] - S[i] - 0.32) : null;
+  const tout = f.tout ?? (i < 8 ? r3(S[i + 1] - S[i] - 0.32) : null);
   const words = f.txt.split(" ").map((w) => {
     const key = w.startsWith("*");
     const clean = w.replace(/\*/g, "");
@@ -42,7 +42,7 @@ frases.forEach((f, i) => {
     @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; src: url("assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
     #root { position: absolute; inset: 0; pointer-events: none; }
     #${id}-box { position: absolute; left: 70px; width: 940px; ${box} display: flex; align-items: center; justify-content: center; text-align: center; }
-    #${id}-line { display: block; width: 100%; }
+    #${id}-line { display: block; width: 100%; will-change: transform; }
     .${id}-w { display: inline-block; margin: 0 0.02em; opacity: 0; will-change: transform, filter, opacity; }
     .${id}-key { color: #e11d48; }
   </style>
