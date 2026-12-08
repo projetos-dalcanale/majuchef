@@ -1,13 +1,20 @@
 // Service worker do MajuChef: deixa o app abrir sem internet.
-// - Página (index.html): tenta a rede primeiro (sempre a versão mais nova) e cai no cache se estiver offline.
+// - Página (index.html) e o código do app (css/, js/): rede primeiro (sempre a versão mais nova)
+//   e cache se estiver offline; página e código nunca ficam de versões diferentes (veja codigoDoApp).
 // - Arquivos estáticos, fontes, bibliotecas e fotos: respondem do cache na hora e atualizam em segundo plano.
 // Os dados (Firestore) não passam por aqui: o próprio Firebase guarda uma cópia offline.
 
-const SHELL_CACHE = 'majuchef-shell-v1';   // troque o número ao mudar a lista de arquivos abaixo
+const SHELL_CACHE = 'majuchef-shell-v2';   // troque o número ao mudar a lista de arquivos abaixo
 const RUNTIME_CACHE = 'majuchef-runtime-v1';
 const PHOTO_CACHE = 'majuchef-photos-v1';
 const MAX_PHOTOS = 150;
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+// Ao criar, renomear ou apagar um arquivo em js/ ou css/, atualize esta lista (o tests/test-modulos.js confere).
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'css/app.css',
+    'js/album.js', 'js/auth.js', 'js/backup.js', 'js/compartilhar.js', 'js/desejos.js', 'js/desfazer.js',
+    'js/dialogo.js', 'js/elementos.js', 'js/estado.js', 'js/filtros.js', 'js/firebase.js', 'js/fotos.js',
+    'js/lista.js', 'js/main.js', 'js/minha-nota.js', 'js/notas.js', 'js/offline.js', 'js/perfil.js',
+    'js/registro-campos.js', 'js/registro-lugar.js', 'js/registro.js', 'js/resumo.js', 'js/roleta.js', 'js/tela.js',
+    'js/util.js', 'js/valor-local.js', 'js/versao.js', 'js/visualizador.js'];
 const KEEP = [SHELL_CACHE, RUNTIME_CACHE, PHOTO_CACHE];
 
 self.addEventListener('install', (event) => {
@@ -24,6 +31,12 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+// A página e o código (js/, css/) precisam ser da mesma versão. Se a página veio do cache
+// (sem internet ou sinal fraco), o código também vem do cache por um minuto; se veio da rede,
+// o código espera a rede, sem limite de tempo.
+const PAGINA_DO_CACHE_MS = 60 * 1000;
+let paginaDoCacheAte = 0;
+
 const networkFirst = async (request) => {
     const cache = await caches.open(SHELL_CACHE);
     try {
@@ -32,9 +45,26 @@ const networkFirst = async (request) => {
             new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
         ]);
         if (response && response.ok) cache.put('index.html', response.clone());
+        paginaDoCacheAte = 0;
         return response;
     } catch (err) {
+        paginaDoCacheAte = Date.now() + PAGINA_DO_CACHE_MS;
         return (await cache.match('index.html')) || (await cache.match('./')) || Response.error();
+    }
+};
+
+const codigoDoApp = async (request) => {
+    const cache = await caches.open(SHELL_CACHE);
+    if (Date.now() < paginaDoCacheAte) {
+        const guardado = await cache.match(request);
+        if (guardado) return guardado;
+    }
+    try {
+        const response = await fetch(request);
+        if (response && response.ok) cache.put(request, response.clone());
+        return response;
+    } catch (err) {
+        return (await cache.match(request)) || Response.error();
     }
 };
 
@@ -80,6 +110,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (url.origin === self.location.origin) {
+        if (/\.(js|css)$/.test(url.pathname)) { event.respondWith(codigoDoApp(request)); return; }
         if (/\.(png|webmanifest|svg|ico)$/.test(url.pathname)) event.respondWith(staleWhileRevalidate(request, SHELL_CACHE));
         return;
     }

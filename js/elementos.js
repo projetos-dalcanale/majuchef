@@ -1,0 +1,29 @@
+// Elementos da página usados por várias áreas.
+// ===================== ELEMENTOS =====================
+export const loginScreen = document.getElementById('login-screen');
+export const appDiv = document.getElementById('app');
+export const btnOpenAdd = document.getElementById('btn-open-add');
+export const cardsList = document.getElementById('cards-list');
+export const emptyState = document.getElementById('empty-state');
+export const permissionError = document.getElementById('permission-error');
+export const filterChipsEl = document.getElementById('filter-chips');
+export const notaFilterChipsEl = document.getElementById('nota-filter-chips');
+export const sortSelect = document.getElementById('sort-select');
+export const sortLabel = document.getElementById('sort-label');
+export const sortRow = document.getElementById('sort-row');
+export const btnToggleFavoritos = document.getElementById('btn-toggle-favoritos');
+export const btnExport = document.getElementById('btn-export');
+export const btnImport = document.getElementById('btn-import');
+export const importFileInput = document.getElementById('import-file-input');
+export const btnStats = document.getElementById('btn-stats');
+export const btnThemeToggle = document.getElementById('btn-theme-toggle');
+export const themeToggleIcon = document.getElementById('theme-toggle-icon');
+export const themeToggleLabel = document.getElementById('theme-toggle-label');
+export const tabVisitados = document.getElementById('tab-visitados');
+export const tabDesejos = document.getElementById('tab-desejos');
+export const wishlistListEl = document.getElementById('wishlist-list');
+export const wishlistEmptyState = document.getElementById('wishlist-empty-state');
+export const wishlistPermissionError = document.getElementById('wishlist-permission-error');
+export const greetingText = document.getElementById('greeting-text');
+export const pageTitle = document.getElementById('page-title');
+export const searchInput = document.getElementById('search-input');
