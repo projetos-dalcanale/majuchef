@@ -1,0 +1,28 @@
+<template>
+  <style>
+    @font-face { font-family: "Fraunces"; font-weight: 700; src: url("assets/fonts/fraunces-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; src: url("assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #t5-box { position: absolute; left: 70px; width: 940px; top: 230px; height: 190px; font-family: "Fraunces", serif; font-weight: 700; font-size: 70px; line-height: 1.08; color: #292524; letter-spacing: -0.02em; display: flex; align-items: center; justify-content: center; text-align: center; }
+    #t5-line { display: block; width: 100%; }
+    .t5-w { display: inline-block; margin: 0 0.02em; opacity: 0; will-change: transform, filter, opacity; }
+    .t5-key { color: #e11d48; }
+  </style>
+  <div id="root" data-composition-id="t5" data-width="1080" data-height="1920">
+    <div id="t5-box" data-layout-allow-safe-zone>
+      <div id="t5-line"><span class="t5-w">Toda</span> <span class="t5-w t5-key">foto</span> <span class="t5-w">guardada</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const W = "#t5-box .t5-w";
+      tl.fromTo(W, { y: 34, opacity: 0, filter: "blur(9px)" },
+        { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out", stagger: 0.065 }, 0.3);
+      tl.fromTo("#t5-line", { y: -3 }, { y: 3, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0.7);
+      tl.fromTo(W, { y: 0, opacity: 1, filter: "blur(0px)" },
+        { y: -24, opacity: 0, filter: "blur(7px)", duration: 0.42, ease: "power3.in", stagger: 0.045, immediateRender: false }, 4.48);
+      window.__timelines["t5"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>MajuChef · vídeo</title>
+    <script src="assets/lib/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; font-weight: 700; src: url("assets/fonts/fraunces-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 500; src: url("assets/fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; src: url("assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; src: url("assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); }
+      html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #fdf1f4; }
+      #main { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #fdf1f4; font-family: "Plus Jakarta Sans", sans-serif; }
+      #bg { position: absolute; inset: 0; overflow: hidden; background: #fdf1f4; }
+      .bg-glow { position: absolute; border-radius: 50%; }
+      #bg-glow1 { left: -360px; top: -420px; width: 1500px; height: 1300px; background: radial-gradient(closest-side, rgba(255, 196, 212, .95), rgba(255, 228, 234, .55) 55%, rgba(253, 241, 244, 0)); }
+      #bg-glow2 { left: 260px; top: 980px; width: 1200px; height: 1100px; background: radial-gradient(closest-side, rgba(255, 226, 190, .55), rgba(253, 241, 244, 0)); }
+      #bg-glow3 { left: -300px; top: 760px; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(255, 205, 218, .55), rgba(253, 241, 244, 0)); }
+      .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-start="0" data-duration="41" data-width="1080" data-height="1920">
+      <div id="bg" data-layout-ignore>
+        <div id="bg-glow1" class="bg-glow"></div>
+        <div id="bg-glow2" class="bg-glow"></div>
+        <div id="bg-glow3" class="bg-glow"></div>
+      </div>
+
+      <!-- cenas (UI ilustrada): cada uma vai até o início da próxima + 0,8 s, em faixas alternadas -->
+      <div id="s1" class="layer" style="z-index:2" data-composition-id="s1" data-composition-src="compositions/s1.html" data-start="0" data-duration="4.4" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s2" class="layer" style="z-index:3" data-composition-id="s2" data-composition-src="compositions/s2.html" data-start="3.6" data-duration="4.4" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s3" class="layer" style="z-index:2" data-composition-id="s3" data-composition-src="compositions/s3.html" data-start="7.2" data-duration="5.6" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s4" class="layer" style="z-index:3" data-composition-id="s4" data-composition-src="compositions/s4.html" data-start="12" data-duration="5.6" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s5" class="layer" style="z-index:2" data-composition-id="s5" data-composition-src="compositions/s5.html" data-start="16.8" data-duration="5.6" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s6" class="layer" style="z-index:3" data-composition-id="s6" data-composition-src="compositions/s6.html" data-start="21.6" data-duration="5.6" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s7" class="layer" style="z-index:2" data-composition-id="s7" data-composition-src="compositions/s7.html" data-start="26.4" data-duration="5.6" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s8" class="layer" style="z-index:3" data-composition-id="s8" data-composition-src="compositions/s8.html" data-start="31.2" data-duration="5.6" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="s9" class="layer" style="z-index:4" data-composition-id="s9" data-composition-src="compositions/s9.html" data-start="36" data-duration="5" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!-- frases (por cima das cenas) -->
+      <div id="t1" class="layer" style="z-index:10" data-composition-id="t1" data-composition-src="compositions/t1.html" data-start="0" data-duration="4.4" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="t2" class="layer" style="z-index:11" data-composition-id="t2" data-composition-src="compositions/t2.html" data-start="3.6" data-duration="4.4" data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="t3" class="layer" style="z-index:10" data-composition-id="t3" data-composition-src="compositions/t3.html" data-start="7.2" data-duration="5.6" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="t4" class="layer" style="z-index:11" data-composition-id="t4" data-composition-src="compositions/t4.html" data-start="12" data-duration="5.6" data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="t5" class="layer" style="z-index:10" data-composition-id="t5" data-composition-src="compositions/t5.html" data-start="16.8" data-duration="5.6" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="t6" class="layer" style="z-index:11" data-composition-id="t6" data-composition-src="compositions/t6.html" data-start="21.6" data-duration="5.6" data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="t7" class="layer" style="z-index:10" data-composition-id="t7" data-composition-src="compositions/t7.html" data-start="26.4" data-duration="5.6" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="t8" class="layer" style="z-index:11" data-composition-id="t8" data-composition-src="compositions/t8.html" data-start="31.2" data-duration="5.6" data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+      <div id="t9" class="layer" style="z-index:12" data-composition-id="t9" data-composition-src="compositions/t9.html" data-start="36" data-duration="5" data-track-index="3" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+
+      <!--AUDIO-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // glow do fundo andando devagar (ciclos que dividem a duração, repeat finito)
+      tl.fromTo("#bg-glow1", { x: -40, y: -20 }, { x: 70, y: 50, duration: 9.6, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.fromTo("#bg-glow2", { x: 50, y: 30 }, { x: -80, y: -60, duration: 7.2, ease: "sine.inOut", repeat: 5, yoyo: true }, 0);
+      tl.fromTo("#bg-glow3", { x: 0, y: 0, scale: 1 }, { x: 60, y: -40, scale: 1.12, duration: 4.8, ease: "sine.inOut", repeat: 7, yoyo: true }, 0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

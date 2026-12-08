@@ -1,0 +1,28 @@
+<template>
+  <style>
+    @font-face { font-family: "Fraunces"; font-weight: 700; src: url("assets/fonts/fraunces-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; src: url("assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #t2-box { position: absolute; left: 70px; width: 940px; top: 368px; height: 70px; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; font-size: 40px; color: #6b635e; letter-spacing: -0.01em; display: flex; align-items: center; justify-content: center; text-align: center; }
+    #t2-line { display: block; width: 100%; }
+    .t2-w { display: inline-block; margin: 0 0.02em; opacity: 0; will-change: transform, filter, opacity; }
+    .t2-key { color: #e11d48; }
+  </style>
+  <div id="root" data-composition-id="t2" data-width="1080" data-height="1920">
+    <div id="t2-box" data-layout-allow-safe-zone>
+      <div id="t2-line"><span class="t2-w">nosso</span> <span class="t2-w">diário</span> <span class="t2-w">de</span> <span class="t2-w">restaurantes</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const W = "#t2-box .t2-w";
+      tl.fromTo(W, { y: 34, opacity: 0, filter: "blur(9px)" },
+        { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out", stagger: 0.065 }, 1.05);
+      tl.fromTo("#t2-line", { y: -3 }, { y: 3, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.45);
+      tl.fromTo(W, { y: 0, opacity: 1, filter: "blur(0px)" },
+        { y: -24, opacity: 0, filter: "blur(7px)", duration: 0.42, ease: "power3.in", stagger: 0.045, immediateRender: false }, 3.28);
+      window.__timelines["t2"] = tl;
+    })();
+  </script>
+</template>

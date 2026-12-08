@@ -1,0 +1,28 @@
+<template>
+  <style>
+    @font-face { font-family: "Fraunces"; font-weight: 700; src: url("assets/fonts/fraunces-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; src: url("assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #t1-box { position: absolute; left: 70px; width: 940px; top: 230px; height: 190px; font-family: "Fraunces", serif; font-weight: 700; font-size: 70px; line-height: 1.08; color: #292524; letter-spacing: -0.02em; display: flex; align-items: center; justify-content: center; text-align: center; }
+    #t1-line { display: block; width: 100%; }
+    .t1-w { display: inline-block; margin: 0 0.02em; opacity: 0; will-change: transform, filter, opacity; }
+    .t1-key { color: #e11d48; }
+  </style>
+  <div id="root" data-composition-id="t1" data-width="1080" data-height="1920">
+    <div id="t1-box" data-layout-allow-safe-zone>
+      <div id="t1-line"><span class="t1-w">Onde</span> <span class="t1-w">foi</span> <span class="t1-w">aquele</span> <span class="t1-w t1-key">risoto</span> <span class="t1-w">mesmo?</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const W = "#t1-box .t1-w";
+      tl.fromTo(W, { y: 34, opacity: 0, filter: "blur(9px)" },
+        { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out", stagger: 0.065 }, 0.25);
+      tl.fromTo("#t1-line", { y: -3 }, { y: 3, duration: 1.2, ease: "sine.inOut", yoyo: true, repeat: 2 }, 0.65);
+      tl.fromTo(W, { y: 0, opacity: 1, filter: "blur(0px)" },
+        { y: -24, opacity: 0, filter: "blur(7px)", duration: 0.42, ease: "power3.in", stagger: 0.045, immediateRender: false }, 3.28);
+      window.__timelines["t1"] = tl;
+    })();
+  </script>
+</template>

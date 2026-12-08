@@ -1,0 +1,183 @@
+<template>
+  <style>
+    @font-face { font-family: "Fraunces"; font-weight: 700; src: url("assets/fonts/fraunces-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 500; src: url("assets/fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; src: url("assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; src: url("assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; font-family: "Plus Jakarta Sans", sans-serif; color: #292524; }
+
+    #s2-lock { position: absolute; left: 0; top: 232px; width: 1080px; height: 130px; }
+    #s2-ico { position: absolute; left: 236px; top: 6px; width: 118px; height: 118px; }
+    #s2-icoin { width: 118px; height: 118px; filter: drop-shadow(0 18px 26px rgba(225,29,72,.35)); }
+    #s2-name { position: absolute; left: 380px; top: 0; height: 130px; display: flex; align-items: center;
+      font-family: "Fraunces", serif; font-weight: 700; font-size: 104px; letter-spacing: -0.02em; color: #be123c; white-space: nowrap; }
+    .s2-l { display: inline-block; opacity: 0; }
+    #s2-cam { position: absolute; inset: 0; }
+    #s2-phone { position: absolute; left: 340px; top: 470px; width: 400px; height: 830px; }
+    #s2-float { position: absolute; inset: 0; border-radius: 66px; background: #2b2523; padding: 14px;
+      box-shadow: 0 50px 90px -40px rgba(80,30,40,.55), inset 0 0 0 2px #4a403d; }
+    #s2-screen { position: relative; width: 372px; height: 802px; border-radius: 52px; overflow: hidden;
+      background: radial-gradient(120% 40% at 50% 0%, #ffe4ea, rgba(253,241,244,0) 70%), #fdf1f4; }
+    #s2-ui { position: absolute; inset: 0; }
+    #s2-island { position: absolute; left: 131px; top: 12px; width: 110px; height: 32px; border-radius: 16px; background: #1b1716; }
+    #s2-time { position: absolute; left: 34px; top: 16px; font-weight: 700; font-size: 15px; }
+    #s2-top { position: absolute; left: 20px; right: 20px; top: 58px; display: flex; align-items: center; justify-content: space-between; }
+    #s2-brand { display: flex; align-items: center; gap: 9px; font-family: "Fraunces", serif; font-weight: 700; font-size: 20px; color: #be123c; }
+    #s2-brand svg { border-radius: 9px; }
+    #s2-av { width: 38px; height: 38px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 4px rgba(80,30,40,.05), 0 30px 60px -28px rgba(80,30,40,.32); display: grid; place-items: center; }
+    #s2-av i { width: 16px; height: 16px; border-radius: 50%; background: #e11d48; display: block; }
+    #s2-title { position: absolute; left: 20px; top: 112px; font-family: "Fraunces", serif; font-weight: 700; font-size: 32px; letter-spacing: -0.02em; }
+    #s2-sub { position: absolute; left: 20px; top: 156px; font-size: 14px; color: #6b635e; }
+    #s2-search { position: absolute; left: 20px; right: 20px; top: 190px; height: 42px; border-radius: 14px; background: #ffffff;
+      border: 1px solid rgba(120,72,80,.12); display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 14px; color: #8f8782; }
+    #s2-search b { width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid #a39b96; display: block; }
+    #s2-chips { position: absolute; left: 20px; top: 244px; display: flex; gap: 7px; }
+    .s2-chip { height: 32px; padding: 0 13px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;
+      background: #ffffff; border: 1px solid rgba(120,72,80,.12); color: #6b635e; }
+    .s2-chip.on { background: #292524; color: #fdf1f4; border-color: transparent; }
+    .s2-chip i { width: 8px; height: 8px; border-radius: 50%; background: #047857; display: block; }
+    #s2-list { position: absolute; left: 16px; right: 16px; top: 290px; display: flex; flex-direction: column; gap: 10px; }
+    .s2-card { height: 86px; border-radius: 22px; background: #ffffff; border: 1px solid rgba(120,72,80,.12); box-shadow: 0 1px 2px rgba(80,30,40,.05), 0 8px 24px -12px rgba(80,30,40,.18);
+      display: flex; align-items: center; gap: 12px; padding: 0 12px; opacity: 0; }
+    .s2-thumb { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; flex: none; }
+    .s2-info { flex: 1; min-width: 0; }
+    .s2-ct { font-weight: 700; font-size: 15.5px; white-space: nowrap; }
+    .s2-cm { font-size: 12px; color: #6b635e; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s2-score { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-family: "Fraunces", serif; font-weight: 700; font-size: 18px; }
+    #s2-tab { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: rgba(255,255,255,.92); border-top: 1px solid rgba(120,72,80,.12);
+      display: grid; grid-template-columns: 1fr 84px 1fr; align-items: start; padding-top: 12px; }
+    .s2-tabi { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #8f8782; }
+    .s2-tabi i { width: 22px; height: 20px; border-radius: 6px; background: currentColor; display: block; opacity: .85; }
+    .s2-tabi.on { color: #e11d48; }
+    #s2-fab { justify-self: center; width: 58px; height: 58px; margin-top: -30px; border-radius: 50%; background: #e11d48; border: 4px solid #fdf1f4;
+      box-shadow: 0 10px 22px -8px #e11d48; display: grid; place-items: center; color: #fff; font-size: 34px; font-weight: 500; line-height: 1; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1080" data-height="1920">
+
+    <div id="s2-lock">
+      <div id="s2-ico"><div id="s2-icoin"><svg  width="118" height="118" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="s2i-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f6919f"/><stop offset=".5" stop-color="#e05270"/><stop offset="1" stop-color="#c0123e"/>
+      </linearGradient></defs>
+      <rect width="512" height="512" rx="114" fill="url(#s2i-g)"/>
+      <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round">
+        <path d="M86 136 V205 M104 136 V205 M122 136 V205"/>
+        <path d="M86 200 Q86 250 104 258 Q122 250 122 200"/>
+      </g>
+      <rect x="97" y="250" width="14" height="140" rx="7" fill="#fff"/>
+      <circle cx="256" cy="250" r="104" fill="#fff4f6"/>
+      <circle cx="256" cy="250" r="84" fill="none" stroke="#ffc9d3" stroke-width="5"/>
+      <path d="M256 318 C220 292 207 272 207 252 C207 233 221 222 236 222 C246 222 252 228 256 235 C260 228 266 222 276 222 C291 222 305 233 305 252 C305 272 292 292 256 318 Z" fill="#f59e0b"/>
+      <path d="M404 138 C430 158 436 216 414 254 L404 257 Z" fill="#fff"/>
+      <rect x="402" y="262" width="14" height="128" rx="7" fill="#fff"/>
+    </svg></div></div>
+      <div id="s2-name"><span class="s2-l">M</span><span class="s2-l">a</span><span class="s2-l">j</span><span class="s2-l">u</span><span class="s2-l">C</span><span class="s2-l">h</span><span class="s2-l">e</span><span class="s2-l">f</span></div>
+    </div>
+    <div id="s2-cam">
+      <div id="s2-phone">
+        <div id="s2-float">
+          <div id="s2-screen">
+            <div id="s2-ui">
+              <div id="s2-island"></div><div id="s2-time">9:41</div>
+              <div id="s2-top"><div id="s2-brand"><svg  width="30" height="30" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="s2b-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f6919f"/><stop offset=".5" stop-color="#e05270"/><stop offset="1" stop-color="#c0123e"/>
+      </linearGradient></defs>
+      <rect width="512" height="512" rx="114" fill="url(#s2b-g)"/>
+      <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round">
+        <path d="M86 136 V205 M104 136 V205 M122 136 V205"/>
+        <path d="M86 200 Q86 250 104 258 Q122 250 122 200"/>
+      </g>
+      <rect x="97" y="250" width="14" height="140" rx="7" fill="#fff"/>
+      <circle cx="256" cy="250" r="104" fill="#fff4f6"/>
+      <circle cx="256" cy="250" r="84" fill="none" stroke="#ffc9d3" stroke-width="5"/>
+      <path d="M256 318 C220 292 207 272 207 252 C207 233 221 222 236 222 C246 222 252 228 256 235 C260 228 266 222 276 222 C291 222 305 233 305 252 C305 272 292 292 256 318 Z" fill="#f59e0b"/>
+      <path d="M404 138 C430 158 436 216 414 254 L404 257 Z" fill="#fff"/>
+      <rect x="402" y="262" width="14" height="128" rx="7" fill="#fff"/>
+    </svg>MajuChef</div><div id="s2-av"><i></i></div></div>
+              <div id="s2-title">Visitados</div>
+              <div id="s2-sub">24 lugares · 38 visitas</div>
+              <div id="s2-search"><b></b>Buscar lugar ou prato</div>
+              <div id="s2-chips"><div class="s2-chip on">Todos</div><div class="s2-chip">♥ Favoritos</div><div class="s2-chip"><i></i>Nota 8+</div></div>
+              <div id="s2-list">
+        <div class="s2-card" id="s2-card0">
+          <div class="s2-thumb" style="background:#ffe4ea"><svg  width="50" height="50" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f1d6dc" stroke-width="2"/><circle cx="50" cy="50" r="35" fill="#f9edd2"/>
+    <path d="M22 54 C20 34 36 22 52 22 C70 22 80 36 78 52 C76 70 62 80 48 78 C32 76 23 66 22 54 Z" fill="#f2c96b"/>
+    <g fill="#fbe3a3"><ellipse cx="38" cy="40" rx="3" ry="1.8"/><ellipse cx="56" cy="34" rx="3" ry="1.8" transform="rotate(30 56 34)"/><ellipse cx="64" cy="58" rx="3" ry="1.8"/><ellipse cx="42" cy="64" rx="3" ry="1.8" transform="rotate(-20 42 64)"/><ellipse cx="50" cy="50" rx="3" ry="1.8"/><ellipse cx="30" cy="54" rx="3" ry="1.8"/><ellipse cx="68" cy="44" rx="3" ry="1.8" transform="rotate(50 68 44)"/></g>
+    <g fill="#8a5a33"><path d="M40 46 a7 6 0 0 1 14 0 Z"/><rect x="45" y="45" width="4" height="7" rx="1.5"/><path d="M56 56 a6 5 0 0 1 12 0 Z"/><rect x="60.5" y="55" width="3.5" height="6" rx="1.5"/></g>
+    <g fill="#4d9e5a"><path d="M33 44 q4 -6 8 0 q-4 4 -8 0 Z"/><path d="M58 40 q3 -5 7 -1 q-4 4 -7 1 Z"/><path d="M47 66 q3 -5 7 0 q-4 3 -7 0 Z"/></g></svg></div>
+          <div class="s2-info"><div class="s2-ct">Cantina Nonna Rosa</div><div class="s2-cm">Gonzaga, Santos · há 2 dias</div></div>
+          <div class="s2-score" style="color:#047857;background:#d6f5e8">9</div>
+        </div>
+        <div class="s2-card" id="s2-card1">
+          <div class="s2-thumb" style="background:#fff1d1"><svg  width="50" height="50" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="20" width="88" height="62" rx="12" fill="#3b2f2c"/><rect x="10" y="24" width="80" height="54" rx="9" fill="#4a3c38"/>
+    <g><rect x="16" y="34" width="30" height="16" rx="7" fill="#fffaf2"/><path d="M14 36 C20 26 42 26 48 36 C42 40 20 40 14 36 Z" fill="#fb7a55"/><path d="M22 31 l4 6 M30 30 l4 6 M38 31 l4 6" stroke="#ffc6b3" stroke-width="2" stroke-linecap="round"/></g>
+    <g><rect x="16" y="56" width="30" height="16" rx="7" fill="#fffaf2"/><path d="M14 58 C20 48 42 48 48 58 C42 62 20 62 14 58 Z" fill="#fb7a55"/><path d="M22 53 l4 6 M30 52 l4 6 M38 53 l4 6" stroke="#ffc6b3" stroke-width="2" stroke-linecap="round"/></g>
+    <g><circle cx="66" cy="40" r="12" fill="#1c2a22"/><circle cx="66" cy="40" r="8.5" fill="#fffaf2"/><circle cx="66" cy="40" r="4" fill="#fb7a55"/></g>
+    <g><circle cx="66" cy="64" r="12" fill="#1c2a22"/><circle cx="66" cy="64" r="8.5" fill="#fffaf2"/><circle cx="66" cy="64" r="4" fill="#7cc576"/></g>
+    <circle cx="84" cy="52" r="4" fill="#9ccf6e"/></svg></div>
+          <div class="s2-info"><div class="s2-ct">Sushi Hanami</div><div class="s2-cm">Boqueirão, Santos · 3 visitas</div></div>
+          <div class="s2-score" style="color:#047857;background:#d6f5e8">9,5</div>
+        </div>
+        <div class="s2-card" id="s2-card2">
+          <div class="s2-thumb" style="background:#ffe4ea"><svg  width="50" height="50" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f1d6dc" stroke-width="2"/><ellipse cx="38" cy="56" rx="26" ry="15" fill="#e3a04f" transform="rotate(-18 38 56)"/>
+    <path d="M24 58 q5 -8 10 -12 M34 62 q5 -8 10 -12 M44 64 q5 -8 9 -11" stroke="#c47a2c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="36" y="50" width="16" height="6" rx="3" fill="#ffe08a" transform="rotate(-18 44 53)"/>
+    <circle cx="68" cy="38" r="17" fill="#fff" stroke="#f1d6dc" stroke-width="2"/><circle cx="68" cy="38" r="12.5" fill="#7a4427"/><path d="M62 36 q6 -4 12 0" stroke="#c08a5c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M84 36 q8 0 8 6 q0 6 -8 6" fill="none" stroke="#f1d6dc" stroke-width="3"/></svg></div>
+          <div class="s2-info"><div class="s2-ct">Padoca da Vila</div><div class="s2-cm">Vila Mathias · café da manhã</div></div>
+          <div class="s2-score" style="color:#047857;background:#d6f5e8">8</div>
+        </div>
+        <div class="s2-card" id="s2-card3">
+          <div class="s2-thumb" style="background:#fff1d1"><svg  width="50" height="50" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f1d6dc" stroke-width="2"/><path d="M22 44 C22 26 36 20 50 20 C64 20 78 26 78 44 Z" fill="#e9a23b"/>
+    <g fill="#fff3d0"><ellipse cx="38" cy="30" rx="2.4" ry="1.4"/><ellipse cx="50" cy="26" rx="2.4" ry="1.4"/><ellipse cx="62" cy="31" rx="2.4" ry="1.4"/><ellipse cx="44" cy="36" rx="2.4" ry="1.4"/><ellipse cx="57" cy="37" rx="2.4" ry="1.4"/></g>
+    <path d="M18 48 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 v4 h-64 Z" fill="#6cbf4b"/>
+    <path d="M20 50 H80 L72 60 L64 52 L56 61 L48 52 L38 60 L30 52 Z" fill="#ffcf3f"/>
+    <rect x="20" y="54" width="60" height="11" rx="5.5" fill="#6b3a22"/>
+    <path d="M22 68 H78 C78 76 70 80 50 80 C30 80 22 76 22 68 Z" fill="#e39a33"/></svg></div>
+          <div class="s2-info"><div class="s2-ct">Burguer do Porto</div><div class="s2-cm">Ponta da Praia · 2 visitas</div></div>
+          <div class="s2-score" style="color:#c2410c;background:#ffedd5">7</div>
+        </div>
+        <div class="s2-card" id="s2-card4">
+          <div class="s2-thumb" style="background:#ffe4ea"><svg  width="50" height="50" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="56" rx="44" ry="36" fill="#fff"/><ellipse cx="50" cy="44" rx="40" ry="20" fill="#f1d6dc"/>
+    <ellipse cx="50" cy="44" rx="36" ry="17" fill="#5b2368"/>
+    <path d="M12 46 C14 74 30 88 50 88 C70 88 86 74 88 46 C80 60 66 64 50 64 C34 64 20 60 12 46 Z" fill="#c4b5fd" opacity=".55"/>
+    <g fill="#fff2b3" stroke="#e9d27a" stroke-width="1.2"><circle cx="34" cy="40" r="6"/><circle cx="46" cy="36" r="6"/><circle cx="40" cy="48" r="6"/></g>
+    <g fill="#c98a3e"><circle cx="58" cy="48" r="2"/><circle cx="63" cy="44" r="2"/><circle cx="60" cy="52" r="2"/><circle cx="67" cy="50" r="2"/><circle cx="55" cy="42" r="2"/></g>
+    <path d="M68 34 C64 30 66 26 70 27 C74 26 77 30 73 35 L70 38 Z" fill="#e8424f"/><path d="M68 28 l2 -3 l2 3" stroke="#4d9e5a" stroke-width="2" fill="none"/></svg></div>
+          <div class="s2-info"><div class="s2-ct">Açaí da Orla</div><div class="s2-cm">Embaré, Santos · há 1 semana</div></div>
+          <div class="s2-score" style="color:#047857;background:#d6f5e8">8,5</div>
+        </div>
+              </div>
+              <div id="s2-tab"><div class="s2-tabi on"><i></i>Visitados</div><div id="s2-fab">+</div><div class="s2-tabi"><i></i>Quero visitar</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      gsap.set("#s2-cam", { transformOrigin: "540px 885px" });
+      // logo: ícone entra girando no centro, desliza para a esquerda e o nome entra letra a letra
+      tl.fromTo("#s2-icoin", { scale: 0, rotation: -24 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(1.9)" }, 0.1);
+      tl.fromTo("#s2-ico", { x: 245 }, { x: 0, duration: 0.6, ease: "expo.inOut" }, 0.62);
+      tl.fromTo(".s2-l", { y: 34, opacity: 0, filter: "blur(9px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out", stagger: 0.035 }, 0.82);
+      // celular sobe
+      tl.fromTo("#s2-phone", { y: 980, rotation: 7 }, { y: 0, rotation: 0, duration: 1.05, ease: "expo.out" }, 1.15);
+      tl.fromTo(".s2-card", { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "expo.out", stagger: 0.08 }, 1.5);
+      tl.fromTo("#s2-float", { y: -4 }, { y: 4, duration: 0.6, ease: "sine.inOut", yoyo: true, repeat: 1 }, 2.0);
+      // saída do logo (mais rápida, para cima)
+      tl.fromTo(".s2-l", { y: 0, opacity: 1, filter: "blur(0px)" }, { y: -24, opacity: 0, filter: "blur(7px)", duration: 0.42, ease: "power3.in", stagger: 0.03, immediateRender: false }, 2.95);
+      tl.fromTo("#s2-ico", { y: 0, scale: 1, opacity: 1 }, { y: -40, scale: 0.6, opacity: 0, duration: 0.42, ease: "power3.in", immediateRender: false }, 3.05);
+      // a câmera mergulha na tela
+      tl.fromTo("#s2-cam", { scale: 1, y: 0 }, { scale: 3.7, y: 75, duration: 1.05, ease: "expo.inOut", immediateRender: false }, 3.0);
+      tl.fromTo("#s2-ui", { opacity: 1 }, { opacity: 0, duration: 0.45, ease: "power2.in", immediateRender: false }, 3.3);
+      tl.fromTo("#s2-phone", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power2.inOut", immediateRender: false }, 3.95);
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>
