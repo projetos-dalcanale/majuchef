@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#fdf1f4">
     <meta name="mobile-web-app-capable" content="yes">
     <!-- AUMENTAR A CADA LIBERAÇÃO: é por este número que o app aberto descobre que há versão nova -->
-    <meta name="majuchef-versao" content="2026.12.08-19">
+    <meta name="majuchef-versao" content="2026.12.08-20">
 
     <!-- Ícone usado ao "Adicionar à Tela de Início" no iPhone, e também como favicon -->
     <link rel="apple-touch-icon" href="icon-180.png">
@@ -64,7 +64,10 @@
         <header class="top">
             <div class="top-row">
                 <div class="brand"><img class="brand-img" src="icon-192.png" alt="">MajuChef</div>
-                <button id="btn-menu" class="avatar" aria-label="Abrir menu"><span id="avatar-initial">M</span></button>
+                <div class="top-acoes">
+                    <button type="button" id="btn-mapa" class="avatar" aria-label="Abrir o mapa"><i class="fas fa-map-location-dot"></i></button>
+                    <button id="btn-menu" class="avatar" aria-label="Abrir menu"><span id="avatar-initial">M</span></button>
+                </div>
             </div>
             <h1 id="page-title" class="page-title">Visitados</h1>
             <p id="greeting-text" class="page-sub"></p>
@@ -123,6 +126,30 @@
             <button type="button" id="btn-open-add" class="fab" aria-label="Adicionar"><i class="fas fa-plus"></i></button>
             <button type="button" id="tab-desejos" class="tab"><i class="fas fa-bookmark"></i><span>Quero visitar</span></button>
         </nav>
+    </div>
+
+    <!-- MAPA (antes das outras telas: Editar, Já fomos e Abrir aparecem por cima dele) -->
+    <div id="mapa-modal" class="sheet-root hidden" data-close="closeMapaModal">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mapa-title">
+            <div class="sheet-grabber"></div>
+            <div class="sheet-head">
+                <h2 id="mapa-title" class="sheet-title">Mapa</h2>
+                <button type="button" class="icon-btn" onclick="closeMapaModal()" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div id="mapa-filtros" class="chips-row" role="group" aria-label="Mostrar no mapa">
+                <button type="button" class="chip is-active" data-filtro="todos" aria-pressed="true">Todos</button>
+                <button type="button" class="chip" data-filtro="visitas" aria-pressed="false">Já fomos</button>
+                <button type="button" class="chip" data-filtro="desejos" aria-pressed="false">Quero visitar</button>
+            </div>
+            <div class="sheet-body">
+                <p id="mapa-aviso" class="mapa-aviso hidden" role="status"></p>
+                <button type="button" id="mapa-origem" class="mapa-origem hidden"></button>
+                <div id="mapa-area" class="mapa-area"></div>
+                <p class="hint mapa-dica">Segurem o dedo no mapa para contar a distância a partir de outro ponto.</p>
+                <div id="mapa-lista"></div>
+                <div id="mapa-faltam"></div>
+            </div>
+        </div>
     </div>
 
     <!-- MENU -->
@@ -226,6 +253,8 @@
                     <div class="field">
                         <label class="label" for="f-endereco">Endereço ou link do Maps</label>
                         <input type="text" id="f-endereco" class="input" placeholder="Cole o link ou digite o endereço" autocomplete="off">
+                        <input type="hidden" id="f-lat"><input type="hidden" id="f-lng">
+                        <div id="f-ponto" class="ponto"></div>
                     </div>
                     <div class="field-row">
                         <div class="field">
@@ -309,6 +338,12 @@ Obs: comentário livre"></textarea>
                 <div class="field">
                     <label class="label" for="w-link">Link</label>
                     <input type="text" id="w-link" class="input" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Instagram, Google Maps ou site">
+                </div>
+                <div class="field">
+                    <label class="label" for="w-endereco">Endereço</label>
+                    <input type="text" id="w-endereco" class="input" autocomplete="off" placeholder="Rua, número e cidade">
+                    <input type="hidden" id="w-lat"><input type="hidden" id="w-lng">
+                    <div id="w-ponto" class="ponto"></div>
                 </div>
                 <div class="field">
                     <label class="label" for="w-motivo">Por que quer ir?</label>

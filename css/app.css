@@ -598,3 +598,65 @@ main { padding: 8px 20px 0; }
 }
 .erros-vazio { text-align: center; color: var(--muted); padding: 48px 12px; font-size: 14px; }
 .erros-vazio i { display: block; font-size: 36px; margin-bottom: 12px; color: var(--good); }
+
+/* ===================== MAPA ===================== */
+.top-acoes { display: flex; align-items: center; gap: 10px; }
+#btn-mapa { font-size: 17px; }
+#mapa-modal .sheet { height: 94dvh; }
+#mapa-filtros { margin: 0; padding: 4px 22px 10px; flex: none; }
+.mapa-area { height: 46vh; min-height: 260px; border-radius: 18px; overflow: hidden; background: var(--fill); isolation: isolate; }
+.mapa-dica { margin: 8px 2px 4px; }
+.mapa-aviso { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--fill); font-size: 13px; color: var(--muted); line-height: 1.4; }
+.mapa-origem {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 10px; padding: 0 12px;
+    border-radius: 12px; background: var(--rose-soft); color: var(--accent-ink); font-size: 13px; font-weight: 600; text-align: left;
+}
+.mapa-origem.hidden { display: none; }
+.mapa-titulo { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 16px 2px 6px; }
+.mapa-item, .mapa-sem {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 4px; text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+.mapa-pino { flex: none; width: 40px; display: grid; place-items: center; }
+.mapa-texto { flex: 1; min-width: 0; }
+.mapa-nome { display: block; font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapa-sub { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.mapa-dist { flex: none; font-weight: 700; font-size: 14px; color: var(--text); }
+.mapa-vazio { color: var(--muted); font-size: 14px; padding: 18px 4px; }
+.mapa-faltam-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; color: var(--accent-ink); font-weight: 600; font-size: 14px; }
+.mapa-sem { min-height: 48px; justify-content: space-between; }
+.mapa-sem span { font-weight: 600; }
+.mapa-sem small { color: var(--accent-ink); font-weight: 600; font-size: 12px; flex: none; }
+
+/* pinos (os mesmos no mapa e na lista) */
+.leaflet-div-icon.pino-wrap, .pino-wrap { background: none; border: 0; display: grid; place-items: center; }
+.pino {
+    display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 6px; border-radius: 999px;
+    font: 700 13px/1 var(--font-body, inherit); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+.pino-visita { background: #78716c; }
+.pino-visita.tone-good { background: #047857; } .pino-visita.tone-mid { background: #c2410c; } .pino-visita.tone-bad { background: #b91c1c; }
+.pino-desejo { background: #b45309; gap: 3px; grid-auto-flow: column; font-size: 13px; border-radius: 10px; }
+.pino-desejo .fa-fire { color: #fde68a; }
+.pino-eu { min-width: 18px; width: 18px; height: 18px; padding: 0; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(37, 99, 235, .25); }
+.pino-origem, .pino-novo { background: #be123c; font-size: 15px; }
+.leaflet-container { font: inherit; }
+.leaflet-popup-content { margin: 12px 14px; font-size: 14px; line-height: 1.4; }
+.leaflet-popup-content .btn { margin-top: 10px; }
+.balao-nome { display: block; font-family: var(--font-display); font-size: 16px; }
+.balao-info, .balao-motivo { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.balao-motivo { font-style: italic; }
+.leaflet-container a.balao-link, .balao-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: 4px; font-weight: 600; color: var(--accent-ink); }
+/* balões com as cores do tema (no escuro os botões do app somem no fundo branco do Leaflet) */
+.leaflet-container .leaflet-popup-content-wrapper, .leaflet-container .leaflet-popup-tip { background: var(--surface); color: var(--text); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); width: 32px; height: 32px; font-size: 22px; line-height: 30px; }
+.balao-acoes { display: flex; gap: 8px; }
+.balao-acoes .btn { flex: 1; padding: 0 8px; }
+:root.dark .leaflet-tile-pane { filter: brightness(.72) contrast(1.15) saturate(.85); }
+
+/* "Achar no mapa" nos formulários */
+.ponto { margin-top: 8px; }
+.ponto-linha { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ponto-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--good); }
+.ponto-mapa { height: 200px; margin-top: 6px; border-radius: 14px; overflow: hidden; background: var(--fill); isolation: isolate; }
+.ponto-achado { margin-top: 6px; }

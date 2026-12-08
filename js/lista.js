@@ -159,6 +159,7 @@ export const loadEntries = () => {
         estado.entriesLoaded = true;
         renderCards();
         refreshProfile();
+        window.atualizarMapa?.();
     }, (error) => {
         console.error("Erro ao carregar registros:", error);
         estado.entriesLoaded = true;

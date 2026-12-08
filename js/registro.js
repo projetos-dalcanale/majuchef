@@ -7,7 +7,8 @@ import { collection, db, deleteDoc, doc, setDoc, updateDoc } from './firebase.js
 import { reduzirFoto, uploadPhotoToCloudinary } from './fotos.js';
 import { commitWrite, contarFila, enviarFila, guardarNaFila } from './offline.js';
 import { clearModalFotos, lerPrato, pasteDetails, pratosList, renderFotosPreview, renderPratosRows } from './registro-campos.js';
-import { onPlaceChange, preencherLocal } from './registro-lugar.js';
+import { onPlaceChange, pontoEntry, preencherLocal } from './registro-lugar.js';
+import { coordsDeEndereco, lerPonto } from './geo.js';
 import { fold, toast, todayLocal } from './util.js';
 import { coordsDoLink, parseValor, valorNoCampo } from './valor-local.js';
 
@@ -37,6 +38,8 @@ export const readForm = () => ({
     data: $f('f-data').value,
     preco: $f('f-preco').value,
     endereco: $f('f-endereco').value,
+    lat: $f('f-lat').value,
+    lng: $f('f-lng').value,
     valor: $f('f-valor').value,
     bairro: $f('f-bairro').value,
     cidade: $f('f-cidade').value,
@@ -52,6 +55,11 @@ export const fillForm = (f) => {
     $f('f-data').value = f.data || '';
     $f('f-preco').value = f.preco || '';
     $f('f-endereco').value = f.endereco || '';
+    // registro antigo (sem o campo "lat") com link do "Estou aqui": o ponto vem do link
+    const p = 'lat' in f ? { lat: f.lat, lng: f.lng } : coordsDeEndereco(f.endereco);
+    $f('f-lat').value = p && p.lat != null ? p.lat : '';
+    $f('f-lng').value = p && p.lng != null ? p.lng : '';
+    pontoEntry.atualizar();
     $f('f-valor').value = valorNoCampo(f.valor);
     $f('f-bairro').value = f.bairro || '';
     $f('f-cidade').value = f.cidade || '';
@@ -260,6 +268,7 @@ export function iniciar() {
                 atual.forEach(u => { if (!fotosAoAbrir.includes(u) && !fotos.includes(u)) fotos.push(u); });
             }
             btnSaveEntry.innerText = 'Salvando...';
+            const ponto = lerPonto('f-lat', 'f-lng');   // só o que foi conferido na tela (ou veio de um link com coordenadas)
 
             const data = {
                 restaurante,
@@ -267,6 +276,8 @@ export function iniciar() {
                 data: document.getElementById('f-data').value || '',
                 preco: document.getElementById('f-preco').value || '',
                 endereco: document.getElementById('f-endereco').value.trim(),
+                lat: ponto ? ponto.lat : null,
+                lng: ponto ? ponto.lng : null,
                 valor: parseValor(document.getElementById('f-valor').value),
                 bairro: document.getElementById('f-bairro').value.trim(),
                 cidade: document.getElementById('f-cidade').value.trim(),

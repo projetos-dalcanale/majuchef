@@ -7,6 +7,10 @@ import { $f, btnHere, dishSuggestionsEl, modal, nameError, placeInfoEl, placeSug
 import { addPratoRow, pratosList } from './registro-campos.js';
 import { TIPOS_COMIDA, escapeHtml, fold, isMapsLink, normalizeName, toast } from './util.js';
 import { buscarBairro, textoLocal } from './valor-local.js';
+import { criarPonto } from './mapa-ponto.js';
+
+// "Achar no mapa" do registro (criado no iniciar)
+export let pontoEntry = { atualizar() {} };
 
 // ----- sugestões de lugar, tipo e pratos -----
 export const knownPlaces = () => {
@@ -58,11 +62,19 @@ export const onPlaceChange = () => {
         Object.entries(estado.autofill).forEach(([id, v]) => { if ($f(id).value === v) $f(id).value = ''; });
         estado.autofill = {};
         const desejo = !visits.length && key ? estado.wishlist.find(w => fold(w.nome) === key) : null;
-        const fonte = visits.length ? visits : desejo ? [{ tipo: desejo.tipo, endereco: isMapsLink(desejo.link) ? desejo.link : '' }] : [];
+        const fonte = visits.length ? visits : desejo ? [{ tipo: desejo.tipo, endereco: desejo.endereco || (isMapsLink(desejo.link) ? desejo.link : ''), lat: desejo.lat, lng: desejo.lng }] : [];
+        const antes = $f('f-lat').value;
         [['f-tipo', 'tipo'], ['f-preco', 'preco'], ['f-endereco', 'endereco'], ['f-bairro', 'bairro'], ['f-cidade', 'cidade']].forEach(([id, campo]) => {
             const v = (fonte.find(x => x[campo]) || {})[campo];
             if (v && !$f(id).value) { $f(id).value = v; estado.autofill[id] = $f(id).value; }
         });
+        // o ponto vem junto com o endereço do mesmo registro
+        const comPonto = fonte.find(x => typeof x.lat === 'number' && typeof x.lng === 'number');
+        if (comPonto && !$f('f-lat').value) {
+            $f('f-lat').value = comPonto.lat; $f('f-lng').value = comPonto.lng;
+            estado.autofill['f-lat'] = $f('f-lat').value; estado.autofill['f-lng'] = $f('f-lng').value;
+        }
+        if ($f('f-lat').value !== antes) pontoEntry.atualizar();
     }
 
     const places = knownPlaces();
@@ -100,6 +112,7 @@ export const preencherLocal = async (lat, lng, id, sobrescrever, antes = () => {
 
 // Liga eventos e faz o que antes rodava solto no carregamento (chamado pelo main.js).
 export function iniciar() {
+    pontoEntry = criarPonto({ endereco: 'f-endereco', lat: 'f-lat', lng: 'f-lng', area: $f('f-ponto') });
     restauranteInput.addEventListener('input', () => { nameError.classList.add('hidden'); onPlaceChange(); });
     restauranteInput.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;
@@ -147,7 +160,10 @@ export function iniciar() {
             if (id !== estado.draftId) return;
             const { latitude, longitude } = pos.coords;
             $f('f-endereco').value = `https://www.google.com/maps?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
-            delete estado.autofill['f-endereco'];
+            $f('f-lat').value = latitude.toFixed(6);
+            $f('f-lng').value = longitude.toFixed(6);
+            ['f-endereco', 'f-lat', 'f-lng'].forEach(c => delete estado.autofill[c]);
+            pontoEntry.atualizar();
             btnHere.disabled = false;
             updateHereLabel();
             saveDraft();

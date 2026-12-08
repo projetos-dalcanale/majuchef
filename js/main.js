@@ -20,6 +20,7 @@ import { iniciar as iniciarRegistroCampos } from './registro-campos.js';
 import { iniciar as iniciarVisualizador } from './visualizador.js';
 import { iniciar as iniciarRegistroLugar } from './registro-lugar.js';
 import { iniciar as iniciarRegistro } from './registro.js';
+import { iniciar as iniciarMapa } from './mapa.js';
 import { updateOnlineUI } from './offline.js';
 import './firebase.js';
 import './fotos.js';
@@ -50,6 +51,7 @@ iniciarRegistroCampos();
 iniciarVisualizador();
 iniciarRegistroLugar();
 iniciarRegistro();
+iniciarMapa();
 
 // ===================== APP INSTALÁVEL / OFFLINE =====================
 updateOnlineUI();

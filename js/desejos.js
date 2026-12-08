@@ -7,6 +7,8 @@ import { IMG_COVER, IMG_THUMB, cld, imgHtml, reduzirFoto, uploadPhotoToCloudinar
 import { collection, db, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from './firebase.js';
 import { skeletonCards } from './lista.js';
 import { euNome, outroNome } from './notas.js';
+import { coordsDeEndereco, lerPonto } from './geo.js';
+import { criarPonto } from './mapa-ponto.js';
 import { commitWrite, contarFila, descartarDaFila, enviarFila, fotoNaFila, fotosEsperando, guardarNaFila } from './offline.js';
 import { TIPO_ICONS, autorDe, escapeHtml, fold, linkInfo, normalizarLink, toast } from './util.js';
 
@@ -28,6 +30,7 @@ export const loadWishlist = () => {
         snapshot.forEach((d) => estado.wishlist.push({ id: d.id, ...d.data() }));
         estado.wishlistLoaded = true;
         if (estado.currentTab === 'desejos') renderWishlist();
+        window.atualizarMapa?.();
     }, (error) => {
         console.error("Erro ao carregar lista de desejos:", error);
         estado.wishlistLoaded = true;
@@ -139,11 +142,21 @@ const comecarFoto = (url) => {
     mostrarFoto(url);
 };
 
+let pontoWish = { atualizar() {} };   // "Achar no mapa" do desejo (criado no iniciar)
+const mostrarPontoWish = (w) => {
+    const p = !w ? null : 'lat' in w ? { lat: w.lat, lng: w.lng } : (coordsDeEndereco(w.endereco) || coordsDeEndereco(w.link));
+    document.getElementById('w-lat').value = p && p.lat != null ? p.lat : '';
+    document.getElementById('w-lng').value = p && p.lng != null ? p.lng : '';
+    pontoWish.atualizar();
+};
+
 export const resetWishlistFields = () => {
     document.getElementById('w-nome').value = '';
     document.getElementById('w-motivo').value = '';
     document.getElementById('w-tipo').value = '';
     document.getElementById('w-link').value = '';
+    document.getElementById('w-endereco').value = '';
+    mostrarPontoWish(null);
     comecarFoto('');
 };
 
@@ -166,6 +179,8 @@ window.openWishlistEditModal = (id) => {
     document.getElementById('w-motivo').value = w.motivo || '';
     document.getElementById('w-tipo').value = w.tipo || '';
     document.getElementById('w-link').value = w.link || '';
+    document.getElementById('w-endereco').value = w.endereco || '';
+    mostrarPontoWish(w);
     comecarFoto(Array.isArray(w.fotos) ? w.fotos[0] || '' : '');
     if (fotosEsperando.get(id)) {
         fotoNaFila(id).then(blob => { if (blob && estado.draftWishId === id && !fotoMexida) mostrarFoto(blob); })
@@ -185,6 +200,7 @@ window.closeWishlistModal = () => {
 
 // Liga eventos e faz o que antes rodava solto no carregamento (chamado pelo main.js).
 export function iniciar() {
+    pontoWish = criarPonto({ endereco: 'w-endereco', lat: 'w-lat', lng: 'w-lng', area: document.getElementById('w-ponto') });
     wishlistListEl.addEventListener('click', (e) => {
         if (e.target.closest('.wish-link')) return;   // o link abre sozinho, sem abrir a edição
         const queroBtn = e.target.closest('.wish-quero-btn');
@@ -228,8 +244,12 @@ export function iniciar() {
             nome,
             motivo: document.getElementById('w-motivo').value.trim(),
             tipo: document.getElementById('w-tipo').value || '',
-            link
+            link,
+            endereco: document.getElementById('w-endereco').value.trim()
         };
+        const ponto = lerPonto('w-lat', 'w-lng');
+        data.lat = ponto ? ponto.lat : null;
+        data.lng = ponto ? ponto.lng : null;
         // guarda tudo antes de esperar o envio: a tela pode ser fechada e outra aberta no meio
         const id = estado.draftWishId, editando = estado.isEditingWish;
         const arquivo = fotoNova, mexida = fotoMexida;

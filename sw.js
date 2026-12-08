@@ -4,7 +4,7 @@
 // - Arquivos estáticos, fontes, bibliotecas e fotos: respondem do cache na hora e atualizam em segundo plano.
 // Os dados (Firestore) não passam por aqui: o próprio Firebase guarda uma cópia offline.
 
-const SHELL_CACHE = 'majuchef-shell-v3';   // troque o número ao mudar a lista de arquivos abaixo
+const SHELL_CACHE = 'majuchef-shell-v4';   // troque o número ao mudar a lista de arquivos abaixo
 const RUNTIME_CACHE = 'majuchef-runtime-v1';
 const PHOTO_CACHE = 'majuchef-photos-v1';
 const MAX_PHOTOS = 150;
@@ -12,7 +12,7 @@ const MAX_PHOTOS = 150;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'css/app.css',
     'js/album.js', 'js/auth.js', 'js/backup.js', 'js/compartilhar.js', 'js/desejos.js', 'js/desfazer.js',
     'js/dialogo.js', 'js/elementos.js', 'js/erros.js', 'js/estado.js', 'js/filtros.js', 'js/firebase.js', 'js/fotos.js',
-    'js/lista.js', 'js/main.js', 'js/minha-nota.js', 'js/notas.js', 'js/offline.js', 'js/perfil.js',
+    'js/geo.js', 'js/lista.js', 'js/main.js', 'js/mapa.js', 'js/mapa-ponto.js', 'js/minha-nota.js', 'js/notas.js', 'js/offline.js', 'js/perfil.js',
     'js/registro-campos.js', 'js/registro-lugar.js', 'js/registro.js', 'js/resumo.js', 'js/roleta.js', 'js/tela.js',
     'js/util.js', 'js/valor-local.js', 'js/versao.js', 'js/visualizador.js'];
 const KEEP = [SHELL_CACHE, RUNTIME_CACHE, PHOTO_CACHE];
